@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Story Forge — Neutral Writing Suite</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #1a1d27, #0b0d12 58%);
+      color: #ece7db;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    #hub {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));
+    }
+
+    .hub-header { text-align: center; padding: 14px 6px 4px; }
+    .hub-kicker {
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: #c7aa79; font-weight: 800;
+    }
+    .hub-title {
+      font-size: clamp(28px, 9vw, 40px);
+      margin: 6px 0 4px;
+      letter-spacing: 0.08em;
+      font-weight: 900;
+      color: #f3ede2;
+    }
+    .hub-sub { font-size: 12.5px; color: #9a9184; margin: 0; line-height: 1.5; }
+
+    .hub-section { margin-top: 26px; }
+    .hub-section-toggle {
+      appearance: none; width: 100%; border: 0; background: transparent; color: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0; margin: 0 0 12px; cursor: pointer; font: inherit;
+    }
+    .hub-section-toggle .hub-section-title { margin: 0; flex: 1; }
+    .hub-chevron { color: #c7aa79; font-size: 16px; transition: transform 0.18s ease; }
+    .hub-section-toggle[aria-expanded="false"] .hub-chevron { transform: rotate(-90deg); }
+    .hub-section-body.collapsed { display: none; }
+    .hub-section-title {
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: #c7aa79; font-weight: 900; margin: 0 0 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .hub-section-title::after {
+      content: ""; flex: 1; height: 1px;
+      background: rgba(199,170,121,0.25);
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 11px;
+    }
+
+    .hub-card {
+      appearance: none;
+      border: 1px solid rgba(199,170,121,0.24);
+      background: linear-gradient(180deg, #171b25, #12151d);
+      color: inherit;
+      border-radius: 18px;
+      padding: 15px;
+      min-height: 108px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      width: 100%;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .hub-card:hover { border-color: rgba(199,170,121,0.55); background: #161a24; }
+    .hub-card:active { transform: scale(0.985); }
+    .hub-card:focus-visible { outline: 2px solid #c7aa79; outline-offset: 2px; }
+    .hub-card-icon { font-size: 25px; line-height: 1; }
+    .hub-card-name { font-size: 13px; font-weight: 900; color: #f3ede2; line-height: 1.3; }
+    .hub-card-tag { font-size: 10.5px; color: #9a9184; line-height: 1.45; }
+
+    .hub-footer {
+      margin-top: 30px; text-align: center; font-size: 10px;
+      color: #6b6257; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    #appView {
+      position: fixed; inset: 0; z-index: 100;
+      display: none; flex-direction: column;
+      background: #000;
+    }
+    #appView.open { display: flex; }
+    #appBackbar {
+      display: flex; justify-content: center;
+      padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
+      background: #0b0d12;
+      border-bottom: 1px solid rgba(199,170,121,0.16);
+      flex: 0 0 auto;
+    }
+    #appBackbar button {
+      appearance: none;
+      border: 1px solid rgba(199,170,121,0.4);
+      background: #12151d;
+      color: #c7aa79;
+      font: inherit; font-size: 12px; font-weight: 800;
+      border-radius: 999px;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    #appBackbar button:active { transform: scale(0.96); }
+    #appFrame {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+
+    @media (min-width: 480px) {
+      .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 860px) {
+      .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <main id="hub">
+    <header class="hub-header">
+      <div class="hub-kicker">Writing Suite Collection</div>
+      <h1 class="hub-title">STORY FORGE</h1>
+      <p class="hub-sub">Neutral writing studios — pick a studio to enter.</p>
+    </header>
+
+    
+
+    <section class="hub-section">
+      <button class="hub-section-toggle" type="button" data-section="nexus" aria-expanded="true">
+        <span>🧩 STORY FORGE NEXUS</span>
+        <span class="hub-chevron">▾</span>
+      </button>
+      <div class="hub-section-body" data-section-body="nexus">
+        <div class="hub-grid" data-section="nexus"></div>
+      </div>
+    </section>
+
+    <section class="hub-section">
+      <button class="hub-section-toggle" type="button" data-section="neutral" aria-expanded="true">
+        <span>🌍 NEUTRAL WRITING SUITE</span>
+        <span class="hub-chevron">▾</span>
+      </button>
+      <div class="hub-section-body" data-section-body="neutral">
+        <div class="hub-grid" data-section="neutral"></div>
+      </div>
+    </section>
+
+    <div class="hub-footer">Story Forge · Keep writing · Keep building</div>
+  </main>
+
+  <div id="appView" aria-hidden="true">
+    <div id="appBackbar">
+      <button id="btnBackToHub" type="button">← Back to Hub</button>
+    </div>
+    <iframe id="appFrame" title="Writing App"></iframe>
+  </div>
+
+  <script>
+    var APPS = [
+
+
+
+      { file: 'story_forge_nexus.html', icon: '🧩', name: 'Story Forge Nexus', tag: 'Collect, arrange, and polish markdown outputs', section: 'nexus' },
+
+      { file: 'world_premise_template_generator.html', icon: '🌍', name: 'World & Premise Template Generator', tag: 'Generate and pin premise templates', section: 'neutral' },
+      { file: 'episodic_story_engine_script_studio.html', icon: '🎞️', name: 'Episodic Story Engine & Script Studio', tag: 'Combined episode design + script workflow', section: 'neutral' },
+      { file: 'storycraft_novel_architect_room.html', icon: '📚', name: 'Storycraft & Novel Architect Room', tag: 'Long-form novel architect and storycraft studio', section: 'neutral' },
+      { file: 'labyrinth_studio_cyoa_rpg_narrative_builder.html', icon: '🌀', name: 'Labyrinth Studio', tag: 'Offline CYOA & RPG narrative builder', section: 'neutral' },
+      { file: 'strata_cyoa_narrative_rpg_template_builder.html', icon: '🏰', name: 'STRATA // CYOA RPG Builder', tag: 'CYOA narrative & RPG template builder', section: 'neutral' },
+      { file: 'strata_guided_worldbuilding_prompt_flow_V3.html', icon: '🧭', name: 'STRATA Guided Worldbuilding Prompt Flow', tag: 'Guided worldbuilding prompt flow', section: 'neutral' },
+      { file: 'strata_workshop_4_era_3d_craft_village_studio_V3.html', icon: '🏘️', name: 'STRATA Workshop 4-Era 3D Craft Village Studio', tag: '3D craft village studio', section: 'neutral' }
+    ];
+
+    var currentApp = null;
+    var frame = document.getElementById('appFrame');
+    var view = document.getElementById('appView');
+
+    var collapsedSections = {};
+    try { collapsedSections = JSON.parse(localStorage.getItem('storyforge_hub_collapsed') || '{}') || {}; } catch (e) { collapsedSections = {}; }
+
+    function applyCollapsedState() {
+      ['nexus', 'neutral'].forEach(function (sec) {
+        var body = document.querySelector('[data-section-body="' + sec + '"]');
+        var toggle = document.querySelector('.hub-section-toggle[data-section="' + sec + '"]');
+        if (!body || !toggle) return;
+        var isCollapsed = !!collapsedSections[sec];
+        body.classList.toggle('collapsed', isCollapsed);
+        toggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      });
+    }
+
+    function renderHub() {
+      ['nexus', 'neutral'].forEach(function (sec) {
+        var grid = document.querySelector('.hub-grid[data-section="' + sec + '"]');
+        if (!grid) return;
+        var apps = APPS.filter(function (a) { return a.section === sec; });
+        grid.innerHTML = apps.map(function (a) {
+          return '<button class="hub-card" type="button" data-file="' + a.file + '">' +
+            '<span class="hub-card-icon">' + a.icon + '</span>' +
+            '<span class="hub-card-name">' + a.name + '</span>' +
+            '<span class="hub-card-tag">' + a.tag + '</span>' +
+            '</button>';
+        }).join('');
+
+        grid.querySelectorAll('.hub-card').forEach(function (btn) {
+          btn.addEventListener('click', function () { showApp(btn.getAttribute('data-file')); });
+        });
+      });
+      applyCollapsedState();
+    }
+
+    document.querySelectorAll('.hub-section-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sec = btn.getAttribute('data-section');
+        collapsedSections[sec] = !collapsedSections[sec];
+        try { localStorage.setItem('storyforge_hub_collapsed', JSON.stringify(collapsedSections)); } catch (e) {}
+        applyCollapsedState();
+      });
+    });
+
+    function applyMobileRules(doc) {
+      if (!doc || !doc.head || doc.getElementById('storyforge-mobile-rules')) return;
+      var style = doc.createElement('style');
+      style.id = 'storyforge-mobile-rules';
+      style.textContent = [
+        'html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}',
+        '*,*::before,*::after{box-sizing:border-box}',
+        'img,svg,video{max-width:100%;height:auto}',
+        'input,textarea,select{max-width:100%;font-size:16px}',
+        'pre,code{white-space:pre-wrap;overflow-wrap:anywhere}'
+      ].join('');
+      doc.head.appendChild(style);
+    }
+
+    function applyAutosaveShim(doc) {
+      if (!doc || !doc.head || doc.getElementById('storyforge-autosave-shim')) return;
+      var script = doc.createElement('script');
+      script.id = 'storyforge-autosave-shim';
+      script.textContent = [
+        '(function(){',
+        ' if (window.saveState || window.saveProject || window.persistState || window.StorageAdapter) return;',
+        ' if (window.__storyforgeAutosave) return; window.__storyforgeAutosave = true;',
+        ' var key = "storyforge_autosave_fields_" + (location.pathname.split("/").pop() || "app");',
+        ' function fields(){ return Array.from(document.querySelectorAll("input,textarea,select")).filter(function(el){ return el.id || el.name; }); }',
+        ' function fieldKey(el){ return (el.id || el.name || "").toString(); }',
+        ' function snapshot(){',
+        '   try {',
+        '     var data = {};',
+        '     fields().forEach(function(el){',
+        '       if (el.type === "checkbox" || el.type === "radio") data[fieldKey(el)] = !!el.checked;',
+        '       else data[fieldKey(el)] = el.value;',
+        '     });',
+        '     localStorage.setItem(key, JSON.stringify(data));',
+        '   } catch (e) {}',
+        ' }',
+        ' function restore(){',
+        '   try {',
+        '     var raw = localStorage.getItem(key);',
+        '     if (!raw) return;',
+        '     var data = JSON.parse(raw);',
+        '     if (!data || typeof data !== "object") return;',
+        '     fields().forEach(function(el){',
+        '       var k = fieldKey(el);',
+        '       if (!(k in data)) return;',
+        '       if (el.type === "checkbox" || el.type === "radio") el.checked = !!data[k];',
+        '       else el.value = data[k];',
+        '       try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}',
+        '     });',
+        '   } catch (e) {}',
+        ' }',
+        ' var timer = null;',
+        ' function schedule(){ clearTimeout(timer); timer = setTimeout(snapshot, 700); }',
+        ' document.addEventListener("input", schedule, true);',
+        ' document.addEventListener("change", schedule, true);',
+        ' setTimeout(restore, 500);',
+        '})();'
+      ].join('\\n');
+      (doc.head || doc.documentElement).appendChild(script);
+    }
+
+    function applySaveBridge(doc) {
+      if (!doc || !doc.head || doc.getElementById('storyforge-save-bridge')) return;
+      var script = doc.createElement('script');
+      script.id = 'storyforge-save-bridge';
+      script.textContent = [
+        '(function(){',
+        ' if (window.__storyforgeSaveBridge) return; window.__storyforgeSaveBridge = true;',
+        ' function toBase64(blob){ return new Promise(function(resolve,reject){ var r=new FileReader(); r.onload=function(){ resolve(String(r.result||"").split(",")[1]||""); }; r.onerror=reject; r.readAsDataURL(blob); }); }',
+        ' document.addEventListener("click", async function(e){',
+        '   var a = e.target && e.target.closest ? e.target.closest("a[download]") : null;',
+        '   if (!a) return;',
+        '   var href = a.getAttribute("href") || "";',
+        '   if (!href.startsWith("blob:")) return;',
+        '   var hasNative = !!(window.StoryForgeSave && typeof window.StoryForgeSave.saveFile === "function");',
+        '   if (hasNative) { e.preventDefault(); e.stopPropagation(); }',
+        '   try {',
+        '     var res = await fetch(href);',
+        '     var blob = await res.blob();',
+        '     var b64 = await toBase64(blob);',
+        '     var name = a.getAttribute("download") || "download";',
+        '     var type = blob.type || "application/octet-stream";',
+        '     if (hasNative) {',
+        '       window.StoryForgeSave.saveFile(name, type, b64);',
+        '     }',
+        '     try {',
+        '       var inbox = JSON.parse(localStorage.getItem("storyforge_nexus_inbox") || "[]");',
+        '       if (!Array.isArray(inbox)) inbox = [];',
+        '       inbox.unshift({ name: name, type: type, content: await blob.text(), time: Date.now() });',
+        '       localStorage.setItem("storyforge_nexus_inbox", JSON.stringify(inbox.slice(0, 25)));',
+        '     } catch (err) {}',
+        '   } catch (err) { console.error("Story Forge save failed", err); }',
+        ' }, true);',
+        '})();'
+      ].join('\\n');
+      (doc.head || doc.documentElement).appendChild(script);
+    }
+
+    frame.addEventListener('load', function () {
+      try { applyMobileRules(frame.contentDocument); } catch (e) {}
+      try { applySaveBridge(frame.contentDocument); } catch (e) {}
+      try { applyAutosaveShim(frame.contentDocument); } catch (e) {}
+    });
+
+    function showApp(file, fromHistory) {
+      if (currentApp !== file) {
+        currentApp = file;
+        frame.src = file;
+      }
+      view.classList.add('open');
+      view.setAttribute('aria-hidden', 'false');
+      if (!fromHistory) {
+        history.pushState({ storyforgeApp: file }, '', '#app=' + encodeURIComponent(file));
+      }
+      setTimeout(function () { frame.focus(); }, 60);
+    }
+
+    function closeApp(fromHistory) {
+      currentApp = null;
+      view.classList.remove('open');
+      view.setAttribute('aria-hidden', 'true');
+      if (!fromHistory && history.state && history.state.storyforgeApp) {
+        history.back();
+      } else {
+        frame.src = 'about:blank';
+      }
+    }
+
+    document.getElementById('btnBackToHub').addEventListener('click', function () { closeApp(false); });
+
+    window.addEventListener('popstate', function () {
+      if (location.hash && location.hash.indexOf('#app=') === 0) {
+        showApp(decodeURIComponent(location.hash.slice(5)), true);
+      } else {
+        closeApp(true);
+      }
+    });
+
+    renderHub();
+
+    if (location.hash && location.hash.indexOf('#app=') === 0) {
+      showApp(decodeURIComponent(location.hash.slice(5)), true);
+    }
+  </script>
+</body>
+</html>

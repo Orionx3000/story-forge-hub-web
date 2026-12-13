@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World &amp; Premise Template Generator</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="vendor/tailwindcdn.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Load Inter Font -->
+  
+  
+  <link href="vendor/fonts-premise.css" rel="stylesheet" />
+
+  <style>
+    /* Minimal custom scrollbar styling for clean dark/light aesthetics */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased selection:bg-amber-500/30 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- Top Navigation & Action Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-900/95 backdrop-blur border-b border-zinc-200 dark:border-zinc-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+          <path d="M2 12h20"></path>
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm font-bold tracking-wide uppercase text-zinc-900 dark:text-amber-400 truncate">World//Gen</h1>
+        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:block truncate">Story World &amp; Premise Template Generator</p>
+      </div>
+    </div>
+
+    <!-- Primary Toolbar Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <button id="btn-toggle-controls" type="button" title="Toggle Controls Panel (H)" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+        <span>Controls</span>
+        <kbd class="px-1 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-500">H</kbd>
+      </button>
+
+      <button id="btn-roll" type="button" title="Roll all unlocked parameters (R)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-zinc-950 shadow-sm transition active:scale-95">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+        <span>Roll Unlocked</span>
+        <kbd class="hidden sm:inline px-1 py-0.5 text-[10px] font-mono rounded bg-amber-600/30 text-zinc-950">R</kbd>
+      </button>
+
+      <button id="btn-unlock-all" type="button" title="Unlock all locked fields" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+        Unlock All
+      </button>
+
+      <button id="btn-toggle-batch" type="button" title="Toggle Pinned Templates Drawer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+        <span>Pinned</span>
+        <span id="pin-count" class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">0</span>
+      </button>
+
+      <button id="btn-theme" type="button" title="Toggle Light/Dark Theme" aria-label="Toggle Theme" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path><path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path><path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-x-hidden">
+
+    <!-- Left Sidebar: Parameter Controls -->
+    <aside id="controls-panel" class="w-full lg:w-[400px] xl:w-[430px] shrink-0 bg-white dark:bg-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800 flex flex-col lg:overflow-hidden">
+      <div class="flex-1 overflow-y-auto p-4 space-y-6">
+
+        <!-- Genre Pool Selector -->
+        <section>
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-zinc-200 dark:border-zinc-800">
+            <h2 class="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Genre Pool</h2>
+            <span id="combo-stat" class="text-[11px] font-mono text-amber-600 dark:text-amber-400"></span>
+          </div>
+          <div id="genre-bar" class="grid grid-cols-2 gap-1.5"></div>
+        </section>
+
+        <!-- World Parameters -->
+        <section>
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-zinc-200 dark:border-zinc-800">
+            <h2 class="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">World Parameters</h2>
+            <span class="text-[11px] font-mono text-zinc-400">Lock / Roll</span>
+          </div>
+          <div id="world-fields" class="space-y-2.5"></div>
+
+          <!-- World & Output Toggles -->
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 cursor-pointer select-none text-xs">
+              <span class="text-zinc-700 dark:text-zinc-300 font-medium">Start as Nomad</span>
+              <input type="checkbox" id="chk-nomadic" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 cursor-pointer select-none text-xs">
+              <span class="text-zinc-700 dark:text-zinc-300 font-medium">Character Anchor</span>
+              <input type="checkbox" id="chk-include-char" checked class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Optional Character & Scope Parameters -->
+        <section id="char-section">
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-zinc-200 dark:border-zinc-800">
+            <h2 class="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Character &amp; Scope</h2>
+            <span class="text-[11px] font-mono text-zinc-400">Optional</span>
+          </div>
+
+          <div id="char-fields" class="space-y-2.5"></div>
+
+          <!-- Sliders -->
+          <div class="space-y-2.5 mt-3">
+            <div class="px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800">
+              <div class="flex items-center justify-between text-[11px] font-mono mb-1">
+                <span class="uppercase text-zinc-500 dark:text-zinc-400">Scenario Intensity</span>
+                <span id="intensity-label" class="text-amber-600 dark:text-amber-400 font-semibold">5 — High Adventure</span>
+              </div>
+              <input type="range" id="rng-intensity" min="0" max="10" value="5" class="w-full accent-amber-500 cursor-pointer" />
+            </div>
+
+            <div class="px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800">
+              <div class="flex items-center justify-between text-[11px] font-mono mb-1">
+                <span class="uppercase text-zinc-500 dark:text-zinc-400">Character Age</span>
+                <span id="age-label" class="text-amber-600 dark:text-amber-400 font-semibold">30</span>
+              </div>
+              <input type="range" id="rng-age" min="15" max="80" value="30" class="w-full accent-amber-500 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Pet Toggles -->
+          <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 cursor-pointer select-none text-xs">
+              <span class="text-zinc-700 dark:text-zinc-300 font-medium">Companion Pet</span>
+              <input type="checkbox" id="chk-pet" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 cursor-pointer select-none text-xs">
+              <span class="text-zinc-700 dark:text-zinc-300 font-medium">Earth-like Pet</span>
+              <input type="checkbox" id="chk-earth-pet" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Markdown Template Format Options -->
+        <section>
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-zinc-200 dark:border-zinc-800">
+            <h2 class="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Template Extras</h2>
+            <span class="text-[11px] font-mono text-zinc-400">.md Mode</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 cursor-pointer select-none text-xs">
+              <span class="text-zinc-700 dark:text-zinc-300 font-medium">YAML Frontmatter</span>
+              <input type="checkbox" id="chk-yaml" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 cursor-pointer select-none text-xs">
+              <span class="text-zinc-700 dark:text-zinc-300 font-medium">3-Act Beat Slots</span>
+              <input type="checkbox" id="chk-acts" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+            </label>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- Right Workspace: Live Template Editor + Pinned Batch Drawer -->
+    <section id="output-panel" class="flex-1 flex flex-col min-w-0 min-h-[70vh] lg:min-h-0 bg-zinc-100 dark:bg-zinc-950">
+
+      <!-- Output Sub-bar -->
+      <div class="px-3 sm:px-4 py-2.5 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <!-- Output Mode Tabs -->
+        <div class="flex items-center gap-1 bg-zinc-200/70 dark:bg-zinc-800/80 p-1 rounded-lg">
+          <button type="button" data-mode="scaffold" class="tab-btn px-2.5 py-1 rounded-md text-xs font-mono font-medium transition bg-white dark:bg-zinc-900 text-amber-600 dark:text-amber-400 shadow-sm">Premise (.md)</button>
+          <button type="button" data-mode="compact" class="tab-btn px-2.5 py-1 rounded-md text-xs font-mono font-medium transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">Compact Card</button>
+          <button type="button" data-mode="json" class="tab-btn px-2.5 py-1 rounded-md text-xs font-mono font-medium transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">Raw JSON</button>
+        </div>
+
+        <!-- Export & Pin Actions -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-pin" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+            + Pin to Batch
+          </button>
+          <button id="btn-copy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition">
+            Copy
+          </button>
+          <button id="btn-export-md" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+            Export .md
+          </button>
+          <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+            Export .json
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor + Batch Split -->
+      <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        <!-- Editable Premise Output -->
+        <div class="flex-1 p-3 sm:p-4 flex flex-col min-h-[380px] md:min-h-0">
+          <textarea
+            id="template-output"
+            spellcheck="false"
+            aria-label="Generated Premise Template"
+            class="flex-1 w-full resize-none rounded-xl bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 outline-none p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed shadow-inner"
+          ></textarea>
+        </div>
+
+        <!-- Pinned Batch Drawer -->
+        <aside id="batch-pane" class="hidden w-full md:w-72 shrink-0 border-t md:border-t-0 md:border-l border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col max-h-80 md:max-h-none">
+          <div class="px-3.5 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Pinned Batch</span>
+            <button id="btn-clear-batch" type="button" class="px-2 py-0.5 rounded text-[11px] font-mono text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition">Clear</button>
+          </div>
+          <div id="batch-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
+          <div class="p-2.5 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-2 gap-2">
+            <button id="btn-export-batch-md" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition">
+              Batch .md
+            </button>
+            <button id="btn-export-batch-json" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 transition">
+              Batch .json
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Non-intrusive Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-800 text-zinc-100 border border-amber-500/60 shadow-lg font-mono text-xs"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * WORLD & PREMISE TEMPLATE GENERATOR
+     * Extracted verbatim from the original Chronos Paths World Builder & Character
+     * Creator pools. Zero external AI/API dependencies; runs 100% offline.
+     * ============================================================================
+     */
+
+    // 1. Verbatim World Generation Pools
+    const WORLD_POOLS = {
+      fantasy: {
+        worldType: ["Isolated Valley","Sprawling Kingdom","Continent-Spanning Empire","Vast Desert","Murky Swamp","Dense Jungle","Frozen Tundra","Rugged Mountain Range","Rolling Plains","Coastal Archipelago","Volcanic Wasteland","Subterranean Kingdom","Feudal Kingdom","Enchanted Forest Realm","Nomadic Caravan Routes","Barbaric Steppes","Floating Continent Archipelago","Crystal Spire Peaks","Feywild Glade Network","Plane of Living Dreams","Elemental Chaos","Sunken City of a Lost Civilization","Clockwork City-State","Haunted Darkwood","The Great Library (Demi-Plane)","Shadowfell Borderlands","Astral Sea Shipping Lanes","Republic of Mages","Dwarven Under-Empire"],
+        era: ["Mythic Age (Before History)","Age of Legends","Ancient Era (Bronze/Iron Age)","Classical Antiquity","Fallen Empire Era","Dark Ages","Medieval Era","Feudal Period","High Middle Ages","Renaissance","Age of Discovery","Age of Sail & Piracy","Colonial Era","Age of Enlightenment","Napoleonic Era","Industrial Revolution","Gilded Age","Victorian Era","Age of Steam","The Great War Era","Roaring Twenties Era","Era of Rebuilding","The Long Winter","Age of Heroes","The Godless Age","Era of Monsters","The Sundered Age","Post-Apocalyptic (Low Tech)","The Cursed Century","The Silent Era"],
+        magicOrTech: ["Low Magic (Rare & Mysterious)","High Magic (Common & Integrated)","Elemental Magic System","Divine/Clerical Magic","Psionics & Mental Powers","Blood Magic / Hemomancy","Runic Magic System","Wild Magic (Unpredictable)","Necromancy as a State Power","Alchemy & Potion Brewing","Artifice & Magitech","Shamanism & Spirit Worship","Pact Magic (Warlocks)","Bardic/Musical Magic","Shadow Magic","Light/Holy Magic","Druidic / Nature Magic","Illusion Magic","Enchanting & Item Crafting","Spell-less 'Weave' Manipulation","Ki/Life Force Manipulation","Only Ritualistic Magic","Magic is outlawed","Magic corrupts the user","Magic requires sacrifice","Psionic Technology","Steam-powered Golems","Crystal-based Energy","Bio-magical Symbiosis","Glyph and Sigil Magic","Ancient Magical Portal Network","Unstable Planar Gateways","Ley Line Transit System"],
+        atmosphere: ["Awe-inspiring","Mysterious","Grim and Gritty","Hopeful","Wondrous","Oppressive","Decadent","Melancholy","Chaotic","Serene","Eerie","Violent","Paranoid","Solemn","Majestic","Desolate","Lush","Ancient","Pristine","Corrupted","Vibrant","Somber","Nostalgic","Surreal","Sacred","Profane","Untamed","Civilized","Secretive","Expansive"],
+        tone: ["High Fantasy (Epic Good vs Evil)","Sword and Sorcery (Personal Stakes)","Dark Fantasy (Horror elements)","Fairytale","Mythological","Gothic Horror","Political Intrigue","Military Fantasy","Adventure & Exploration","Mystery & Investigation","Comedy / Satire","Romantic","Tragic","Philosophical","Survival","Coming-of-Age","Heist/Caper","Revenge","War Story","Slice of Life","Cosmic Horror","Post-Apocalyptic","Historical Fantasy","Urban Fantasy","Dying Earth","Noble-dark","Grim-dark","Hope-punk","Wuxia-inspired","Arabian Nights-inspired"],
+        climate: ["Temperate Four Seasons","Tropical & Humid","Arid Desert","Arctic Tundra","Volcanic & Ash-choked","Perpetual Storms","Magically Altered Weather","Subterranean Gloom","Floating Islands Air-currents","Swampy & Marshy","Mountainous & Alpine","Coastal & Maritime","Endless Spring","Eternal Autumn","Shadowy & Gloomy","Sun-scorched Plains","Dense Jungle Canopy","Petrified Forest","Crystal Caves","Astral Void","Elemental Plane of Fire","Elemental Plane of Water","Boreal Forest","Mediterranean","Steppes / Grasslands","Radioactive Wasteland (Magical)","Fungal Forest","Mesa and Canyonlands","Tidal Flats","Glacial expanse"],
+        politics: ["Feudal Monarchy","Magocracy (Ruled by Mages)","Theocracy (Ruled by Priests)","Imperial Empire","Republic of City-States","Anarcho-Syndicalist Communes","Tribal Confederacy","Corporate Guilds","Dragon Overlord","Council of Elders","Necrocracy (Ruled by Undead)","Caste System","Fragmented Warlord States","Democracy (Elected Council)","Secret Cabal / Illuminati","Elven Isolationists","Dwarven Clan-based Oligarchy","Barbarian meritocracy","Plutocracy (Ruled by Wealthy)","Geniocracy (Ruled by the Intelligent)","Utopian Collective","Dystopian Totalitarianism","Colonial Power","Underworld Syndicate","Nomadic Khaganate","Fey Courts (Seelie/Unseele)"],
+        loomingThreat: ["A Time of Peace and Prosperity","Ancient Evil Awakens","Invasion from Another Dimension","World-Ending Prophecy","Corrupting Plague","Political Civil War","The Wrath of the Gods","The Stars Are Wrong (Cosmic Horror)","Demonic Incursion","Dragon Rampage","Lich Queen's Undead Army","The Slow Creep of Chaos","Resource Scarcity & Famine","Technological Singularity (Magical)","The Fey are reclaiming the world","The Empire's Oppression","A Powerful Cult's Rise","The Sun is Dying","The World Serpent Stirs","The Return of the Titans","Vampiric Conspiracy","The Great Flood","An Unstoppable Horde","A Magical Arms Race","The Betrayal of an Ally","A God has been Assassinated","The Moon is Cracking","The Rise of a Dark Lord","The Land itself is dying"],
+        startingStatus: ["Sickly Destitute","Pit Slave","Outcast / Exile","Chattel Slave","Penal Colony Inmate","Debt-Servitor","Illiterate Monk","Refugee","Orphaned Urchin","Homeless Beggar","Poor Farmer","Indentured Servant","Lowly Apprentice","Grave Robber","Unskilled Laborer","Conscripted Soldier","Street Peddler","Free Citizen","Skilled Artisan","Journeyman Crafter","Guard / Peacekeeper","Minor Priest / Acolyte","Merchant","Freeholder / Land Owner","Guild Member","Minor Nobility","Master Craftsman / Guild Master","Wealthy Merchant","Knight / Elite Soldier","High Priest / Priestess","Landed Gentry","Lord / Lady","High Born Noble","Magister of a Guild","Royalty (Prince/Princess)","Archmage / High Priest","King / Queen","Living God-King"]
+      },
+      "sci-fi": {
+        worldType: ["Single Planet Nation","Multi-Planet Solar System","Interstellar Star Cluster","Galaxy-Spanning Civilization","Earth-like Terrestrial Planet","Single Biome Planet (e.g. Desert, Ice)","Artificial Planet (Ecumenopolis)","Large Orbital Space Station","Deep Space Outpost","Asteroid Belt Civilization","Generation Ship","Terraformed Mars","Lost Colony World","Alien Homeworld","War-torn Frontier Zone","Cyberpunk Megacity","Dyson Sphere Interior","Ringworld","Post-Singularity Earth","Rogue Planet","Galactic Core Metropolis","Derelict Ghost Fleet","Digital Cyberspace","Under-ice Ocean Outpost","Quarantined Plague World","The Edge of Known Space","Nebula-shrouded Sanctuary","A Dyson Swarm","Living Planet"],
+        era: ["Information Age (Modern Day)","Near-Future","Cyberpunk Future","Post-Apocalyptic (High Tech)","First Contact Era","Space Race Era","Interstellar Colonization Era","Galactic Republic/Federation Era","Galactic Empire Era","Fallen Empire / Galactic Dark Age","The AI Singularity","Post-Singularity Era","The Biotech Century","The Great Exodus","Era of Precursor Discovery","The Corporate Hegemony","The Last Days of Old Earth","The Terraforming Age","The Great Expansion","The Long War","Era of Rogue AIs","The Psionic Awakening","The Age of Mechs","The First Space Age","The Inter-dimensional Age","The Post-Human Epoch","The Age of Uplift","Era of Mega-corporations","The Quantum Age","Transhumanist Era"],
+        magicOrTech: ["Hard Sci-Fi (No FTL, known physics)","FTL via Warp Drives","FTL via Hyperspace/Jump Gates","Psionics & Mental Powers","Cybernetics & Augmentation","Genetic Engineering & Bio-Mods","Nanotechnology","Artificial Intelligence (Benevolent)","Artificial Intelligence (Hostile/Rogue)","Post-Singularity 'Utility Fog'","Alien 'Magic-like' Technology","Time Travel (Controlled)","Time Travel (Chaotic/Dangerous)","Parallel Universe Hopping","Weaponized Memetics","Force Field Technology","Mechs and Powered Armor","Antigravity","Terraforming Tech","Holographic Environments","Cloning and Consciousness Transfer","Weaponized Dark Matter","Stellar Engineering","Von Neumann Probes","Quantum Entanglement Comms","Bio-punk (Organic tech)","Steam-punk (Advanced steam tech)","Diesel-punk (Advanced diesel tech)","Space Opera 'Energy Weapons'","No AI allowed","Precursor Stargate Network","Man-made Wormhole Gates","Quantum Tunneling Transit"],
+        atmosphere: ["Sterile and Clean","Gritty and Polluted","Sleek and Corporate","Decaying and Rusty","Alien and Incomprehensible","Awe-inspiring","Oppressive","Hopeful","Chaotic","Serene","Paranoid","Militaristic","Bureaucratic","Utopian","Dystopian","Mysterious","Desolate","Lush (Terraformed)","Ancient and Silent","Vibrant and Crowded","Dangerous","Lawless","Surreal","Digital","Cosmic","Bio-luminescent","Claustrophobic","Expansive","Secretive","Propagandized"],
+        tone: ["Space Opera (Grand adventure)","Hard Science Fiction (Realism)","Cyberpunk (High tech, low life)","Post-Apocalyptic","Military Sci-Fi","Space Western","Cosmic Horror","Political Thriller","Exploration & Discovery","Dystopian Fiction","Utopian Fiction","Biopunk (Genetic modification horror)","Nanopunk (Nanotech themes)","Time Travel Paradox","First Contact Story","Galactic Empire Saga","Heist/Caper","Noir Detective Story","Survival Horror","Satire / Comedy","Philosophical","Slice of Life (in the future)","War Story","Revenge","Coming-of-Age","Found Family","Espionage","Colony Simulator","Mind-Bender","Generation Ship Saga"],
+        climate: ["Artificially Controlled (Stations)","Terraformed Earth-like","Barren Vacuum","Gas Giant Atmosphere","Tidally Locked (Hot/Cold Side)","Volcanic & Molten","Crystalline Planet","Aquatic/Ocean World","Jungle/Swamp Planet","Ice Planet","Desert Planet","Radioactive Wasteland","Toxic Atmosphere","Silicate-based Life World","Cloud City","Subterranean Network","Nebula Cloud","Asteroid Field","Zero-G Environment","High-Gravity World","Low-Gravity World","Binary Star System","Rogue Planet (No Sun)","Digital Simulation","Exotic Matter Universe","Hyperspace Anomaly","Quantum Foam","Temporal Flux Zone","Mega-Flora Forest","Corrosive Rain"],
+        politics: ["Corporate Hegemony (Corpocracy)","Galactic Federation/Republic","Totalitarian Galactic Empire","AI Overlord (Benevolent or Tyrannical)","Fragmented Anarchist Collectives","Feudalistic Star-Empires","Genetic Caste System","Militaristic Junta","Technocracy (Rule by Scientists/Engineers)","Xenophobic Isolationists","Interspecies Alliance Council","A Hive Mind Consciousness","Post-Scarcity Utopia","Black Market Consortiums","A Religious Technotheocracy","A single ruling Alien race","A collection of independent colonies","A clone-based society","A democracy based on direct digital voting","A society run by a single immortal","A system based on psionic power","A government of uploaded minds","A pirate confederacy","A society without government","A collection of warring city-states","A government run by a lottery","A system where corporations are states","A society of genetically identical beings","A government based on meritocracy","A confederacy of AI"],
+        loomingThreat: ["An Era of Unprecedented Discovery","Alien Invasion","Rogue AI","Unstoppable Nanite Plague (Gray Goo)","Cosmic Horror from Beyond","War between Empires","An Incoming Asteroid/Comet","A Sun Going Supernova","A Genetic Virus targeting Humanity","The Collapse of the Jump Gates","The Return of a Precursor Race","A Hostile Von Neumann Probe Swarm","The Universe is a Simulation, and it's ending","Resource Depletion","A powerful psychic entity awakens","A corporate conspiracy to control everything","A social credit system's oppressive grip","The heat death of the universe is accelerating","A temporal war is breaking reality","An extra-galactic migration is coming","The discovery of a dangerous memetic hazard"],
+        startingStatus: ["Corporate Wage-Slave","Cryo-pod Refugee","Asteroid Miner","Unregistered Clone","AI Servitor","Starship Scavenger","Penal Colony Inmate","Debt-Servitor","Low-G Laborer","Synth-food Vendor","Bio-enhanced Pit Fighter","Infosphere Courier","Outlawed Technomancer","Gutter-rat Urchin","Conscripted Soldier","Zero-G Ship Rigger","Street Peddler","Free Citizen of the Core Worlds","Skilled Cyberneticist","Journeyman Starshipwright","Station Security Officer","Acolyte of a Machine Cult","Interstellar Merchant","Freeholder on a Terraformed World","Guild Member","Minor Corporate Executive","Master Starshipwright","Wealthy Merchant Prince","Elite Cyborg Soldier","High Priest of the Omnissiah","Starship Captain","Landed Gentry on a Colony World","High Born Corporate Scion","Planetary Governor","Magister of a Technoguild","Royalty (Galactic Prince/Princess)","AI-Human Hybrid Diplomat","Fleet Admiral","Mega-Corporation CEO"]
+      },
+      "drama-suspense": {
+        worldType: ["Small Town with a Dark Secret","Decaying Coastal Town","Post-War European City","Gilded Age Metropolis","Isolated Rural Community","Prestigious Boarding School","Corrupt Political Capital","Rust Belt Industrial Town","Affluent, Gated Suburb","Gritty Urban Tenement","High-Stakes Corporate Office","Luxury Island Resort","Dust Bowl Farming Community","Rain-Slicked Metropolis","Lonely Deep-South Bayou"],
+        era: ["Roaring Twenties","The Great Depression","World War II","The Cold War (50s)","The Swinging Sixties","The Gritty Seventies","The Decadent Eighties","The End of the Century (90s)","Post 9/11 America","The Modern Day","Victorian England","The Gilded Age","Prohibition Era","The Civil Rights Era","The Antebellum South"],
+        magicOrTech: ["A Buried Family Secret","A Corrupt System","A Mysterious Inheritance","A Forbidden Love Affair","A Traumatic Past Event","A Powerful Corporation's Influence","A Character's Inner Demons","A Social Injustice","A Ticking Clock (Financial)","A Web of Lies","A Moral Dilemma","A Secret Society's Agenda","A Lost Treasure Map","A Revolutionary Invention","A Dangerous Piece of Information"],
+        atmosphere: ["Melancholy","Paranoid","Nostalgic","Oppressive","Intimate","Tense","Somber","Bleak","Hopeful (Against Odds)","Gothic","Surreal","Mundane (With a Dark Underbelly)","Elegant","Gritty","Quiet"],
+        tone: ["Psychological Thriller","Character Study","Family Saga","Noir Detective Story","Political Drama","Legal Thriller","Coming-of-Age","Gothic Romance","Social Realism","Slow-Burn Mystery","Tragedy","Historical Fiction","Whodunit","Domestic Suspense","Conspiracy Thriller"],
+        climate: ["Perpetual Autumn Rain","Oppressive Summer Heat","Bone-Chilling Winter Snow","Foggy and Overcast","Unremarkable Four Seasons","Dusty and Dry","Humid and Swampy","Crisp New England Fall","Misty Pacific Northwest","Blazing Sunbelt Heat","Stormy Coastal Weather","Bitter Northern Cold","Pleasant Mediterranean","Dreary English Weather","Calm but Eerie"],
+        politics: ["Corrupt City Hall","Powerful, Untouchable Families","Strict Social Hierarchy","Company Town","Small-Town Gossip Network","Organized Crime Syndicate","Secretive Town Council","Oppressive Church/Religious Group","Class Warfare","Political Machine","The Justice System (Flawed)","Neighborhood Watch","HOA Tyranny","Federal Government Investigation","No effective government, just influence"],
+        loomingThreat: ["Focus on Personal Struggles","The Past Coming Back to Haunt","An Unsolved Murder","Financial Ruin","A Character's Failing Health","A Secret Being Exposed","A Stalker's Obsession","The Threat of War","A Natural Disaster","Losing Custody of a Child","A Powerful Figure's Wrath","A Wrongful Accusation","The Collapse of a Business","A Community Turning Against You","An Impending, Difficult Choice"],
+        startingStatus: ["Disgraced Professional","The Black Sheep of the Family","Struggling Artist/Musician","Small-Town Sheriff","Nosy Journalist","Private Investigator","Stay-at-Home Parent","Overworked Public Defender","Heir to a Failing Estate","War Veteran with PTSD","Ambitious Intern","The New Person in Town","Local Librarian","Bartender / Service Worker","Retired and Regretful"]
+      },
+      "action-thriller": {
+        worldType: ["Hostile Foreign Nation","War-Torn Third-World Country","Aboard a Hijacked Vehicle (Plane/Train)","Isolated Research Outpost","Sprawling International Airport","A Corporation's Private Military Base","The Global Criminal Underworld","A Remote Wilderness","A City Under Siege","A Decommissioned Military Facility","Rogue Nation State","A Network of Secret Safehouses","The High-Seas (Modern Piracy)","A Bustling Foreign Marketplace","A High-Security Prison"],
+        era: ["The Height of the Cold War","The Post-Cold War 90s","The Modern War on Terror","A Near-Future Cyber War","The Vietnam War Era","The Gulf War","World War II (Behind Enemy Lines)","The War on Drugs (80s/90s)","The Era of Private Military Contractors","Modern Day","The Age of Drone Warfare","A Corporate Cold War","The Digital Age of Espionage","The Balkan Wars","The Troubles in Northern Ireland"],
+        magicOrTech: ["A Stolen Nuclear Weapon","A Biological Super-Virus","A Government-Level Conspiracy","A Mole Inside an Agency","A New, Unstoppable Weapon System","A High-Value Target for Assassination/Extraction","A Witness Protection Program Failure","A Piece of Compromising Intel (MacGuffin)","A Sleeper Cell Network","A Rogue Special Forces Unit","A Drug Cartel's Empire","A Human Trafficking Ring","A Political Coup","An Imminent Terrorist Attack","A Powerful AI Being Misused"],
+        atmosphere: ["Tense and Urgent","Explosive and Chaotic","Gritty and Violent","High-Tech and Sleek","Paranoid","Militaristic","Desperate","Adrenaline-Fueled","Exotic and Unfamiliar","Claustrophobic","Betrayed","Professional and Efficient","Relentless","Bleak","Heroic (Against the Odds)"],
+        tone: ["Spy Thriller","Military Action","Heist Movie","Revenge Story","Man on the Run","Political Conspiracy","Survival Action","Techno-Thriller","Martial Arts Action","Action-Comedy","Hostage Situation","Assassination Plot","Found Footage Action","Disaster Movie","One-Man Army"],
+        climate: ["Sweltering Jungle Heat","Frigid Arctic Conditions","Dusty Middle-Eastern Desert","Rainy, Neon-Lit Urban Night","Generic Temperate (For Car Chases)","Stormy Seas","High-Altitude Mountains","Swampy Marshlands","Dry African Savannah","Crowded, Humid Southeast Asian City","European Winter","DC in the Summer","Siberian Tundra","South American Rainforest","Monsoon Season"],
+        politics: ["CIA vs. KGB (or equivalents)","A Corrupt, Shadowy Agency","A Military Chain of Command","The President's Inner Circle","A UN Security Council Meeting","The Politics of a Mercenary Group","A Terrorist Cell's Ideology","A Corporate Boardroom's Power Play","An International Arms Deal","A Dictator's Regime","A Special Operations Task Force","The Criminal Code of Honor","A Fragile Alliance","A Double-Cross","The Bureaucracy of Espionage"],
+        loomingThreat: ["Awaiting the Next Mission","An Imminent Terrorist Attack","A War Breaking Out","A Traitor in Our Midst","A Nuclear Clock Ticking Down","An Assassin Closing In","A Rival Agency/Nation","The Collapse of a Government","A Weapon of Mass Destruction Being Unleashed","A Hostage's Execution Deadline","A Virus Being Released","The Hunter Becoming the Hunted","A Point of No Return","An Extraction Plan Going Wrong","A Conspiracy Being Exposed"],
+        startingStatus: ["Active-Duty Special Forces","Retired/Burned Spy","Wrongfully Disgraced Cop","Ex-Con Pulled in for One Last Job","CIA Analyst (Pulled into the Field)","Expert Mercenary","Government Assassin","Delta Force Operator","MI6 Agent","Bounty Hunter","Federal Agent (FBI/ATF)","The Best Getaway Driver in the City","Master Hacker","Secret Service Agent","Undercover Operative"]
+      },
+      "romance-drama": {
+        worldType: ["Bustling Metropolis","Quiet Suburban Town","Coastal Resort","Historic European City","Ivy League Campus","High-End Corporate District","Rural Farm Town","Artisan Neighborhood","Luxurious Cruise Ship","Exclusive Country Club"],
+        era: ["Modern Day","1990s Nostalgia","1980s Retro","Roaring Twenties","Victorian Era (Historical Fiction)","Regency Era","Near Future","1950s Americana"],
+        magicOrTech: ["Grounded Reality (No Magic/Sci-Fi)","Corporate Intrigue","High Society Gossip","Underground Art Scene","Political Drama","Academic Rivalry","Medical Drama","Showbiz / Hollywood","Legal Drama","Small Town Secrets"],
+        atmosphere: ["Romantic","Passionate","Melancholy","Cozy","Tense","Scandalous","Heartwarming","Bittersweet","Glamorous","Intimate"],
+        tone: ["Emotional","Dramatic","Lighthearted Rom-Com","Tragic","Hopeful","Sensual","Suspenseful","Witty","Philosophical"],
+        climate: ["Temperate","Rainy/Moody","Sunny/Bright","Snowy Winter","Tropical Retreat","Crisp Autumn"],
+        politics: ["Social Hierarchies","Corporate Power Struggles","Family Dynasties","Local Town Council","Academic Politics","Egalitarian"],
+        loomingThreat: ["A Bitter Ex-Lover","A Corporate Takeover","A Scandal Breaking Out","Financial Ruin","Terminal Illness","A Secret Being Revealed","A Rival Family","Losing the Family Business","An Impending Wedding","A Betrayal"],
+        startingStatus: ["Recently Single","New in Town","Struggling Artist","Ambitious Executive","High School/College Student","Engaged to the Wrong Person","Secretly in Love with Best Friend"]
+      },
+      mashup: {},
+      "mashup+": {}
+    };
+
+    const WORLD_KEYS = [
+      "worldType", "era", "magicOrTech", "atmosphere",
+      "tone", "climate", "politics", "loomingThreat", "startingStatus"
+    ];
+
+    // Assemble Mashup (Fantasy + Sci-Fi) and Mashup+ (All 4 Core Genres) dynamically
+    for (const key of WORLD_KEYS) {
+      WORLD_POOLS.mashup[key] = Array.from(new Set([
+        ...WORLD_POOLS.fantasy[key],
+        ...WORLD_POOLS["sci-fi"][key]
+      ]));
+      WORLD_POOLS["mashup+"][key] = Array.from(new Set([
+        ...WORLD_POOLS.fantasy[key],
+        ...WORLD_POOLS["sci-fi"][key],
+        ...WORLD_POOLS["drama-suspense"][key],
+        ...WORLD_POOLS["action-thriller"][key]
+      ]));
+    }
+
+    // 2. Genre Metadata & Character Pools
+    const GENRE_META = [
+      { id: "fantasy", label: "Fantasy" },
+      { id: "sci-fi", label: "Sci-Fi" },
+      { id: "mashup", label: "Mashup (F+SF)" },
+      { id: "drama-suspense", label: "Drama / Suspense+" },
+      { id: "action-thriller", label: "Action / Thriller+" },
+      { id: "romance-drama", label: "Romance / Drama" },
+      { id: "mashup+", label: "Mashup+ (All 4 Core)", span2: true }
+    ];
+
+    const CHAR_POOLS = {
+      role: ["A Regular Person", "A Destined Hero", "An Ambitious Villain"],
+      familyBackgroundType: [
+        "Biological", "Adopted", "Orphaned", "Found Family",
+        "Nomadic Clan", "Guild/Corporation", "Secret Society", "Artificial (Clone Lineage)"
+      ],
+      familyPolarity: [
+        "Supportive", "Antagonistic", "Estranged", "Complicated",
+        "Powerful & Demanding", "A Fallen House", "Secretly Infamous", "Benevolent but Distant"
+      ],
+      gender: ["Male", "Female"],
+      pronouns: ["he/him", "she/her", "they/them"]
+    };
+
+    const INTENSITY_LABELS = [
+      "A Quiet Life", "Leave Me Alone", "Slice of Life", "Low Stakes Adventure",
+      "Regional Conflict", "High Adventure", "World in Peril", "Desperate Struggle",
+      "Apocalyptic", "Cosmic Scale", "Existential Horror"
+    ];
+
+    const FIELD_LABELS = {
+      worldType: "World Type",
+      era: "Era",
+      magicOrTech: "Magic / Tech",
+      atmosphere: "Atmosphere",
+      tone: "Tone",
+      climate: "Climate",
+      politics: "Politics",
+      loomingThreat: "Looming Threat",
+      startingStatus: "Starting Status",
+      role: "Protagonist Path",
+      familyBackgroundType: "Family Type",
+      familyPolarity: "Family Influence",
+      gender: "Gender",
+      pronouns: "Pronouns"
+    };
+
+    // 3. Application State
+    const state = {
+      genre: "fantasy",
+      world: {},
+      isNomadic: false,
+      includeChar: true,
+      includeYaml: false,
+      includeActs: false,
+      char: {
+        role: CHAR_POOLS.role[0],
+        familyBackgroundType: CHAR_POOLS.familyBackgroundType[0],
+        familyPolarity: CHAR_POOLS.familyPolarity[0],
+        gender: CHAR_POOLS.gender[0],
+        pronouns: CHAR_POOLS.pronouns[0],
+        age: 30,
+        intensity: 5,
+        hasPet: false,
+        earthLikePet: false
+      },
+      locks: {},
+      outputMode: "scaffold",
+      pinned: []
+    };
+
+    // Helper: Pick random element from array
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    // Helper: Contextual label for magicOrTech
+    function getMagicLabel(genre) {
+      return ["drama-suspense", "action-thriller", "mashup+", "romance-drama"].includes(genre)
+        ? "Theme / Conflict"
+        : "Magic / Tech";
+    }
+
+    function getGenreLabel(id) {
+      const found = GENRE_META.find((g) => g.id === id);
+      return found ? found.label : id;
+    }
+
+    // Calculate approximate total world combinations for current genre
+    function formatComboCount(genre) {
+      const pool = WORLD_POOLS[genre];
+      let total = 2; // accounts for isNomadic boolean
+      for (const k of WORLD_KEYS) {
+        total *= pool[k].length;
+      }
+      if (total >= 1e18) return (total / 1e18).toFixed(1) + "Qn combos";
+      if (total >= 1e15) return (total / 1e15).toFixed(1) + "Qd combos";
+      if (total >= 1e12) return (total / 1e12).toFixed(1) + "T combos";
+      if (total >= 1e9) return (total / 1e9).toFixed(1) + "B combos";
+      return (total / 1e6).toFixed(1) + "M combos";
+    }
+
+    // Initialize or switch genre while respecting valid locked values
+    function initWorldForGenre(genre, keepLocked = false) {
+      const pool = WORLD_POOLS[genre];
+      for (const k of WORLD_KEYS) {
+        if (keepLocked && state.locks[k] && pool[k].includes(state.world[k])) {
+          continue;
+        }
+        state.world[k] = pick(pool[k]);
+      }
+    }
+
+    // Randomize all unlocked fields
+    function rollUnlocked() {
+      const pool = WORLD_POOLS[state.genre];
+      for (const k of WORLD_KEYS) {
+        if (!state.locks[k]) {
+          state.world[k] = pick(pool[k]);
+        }
+      }
+      state.isNomadic = Math.random() < 0.2;
+
+      if (state.includeChar) {
+        for (const k of Object.keys(CHAR_POOLS)) {
+          if (!state.locks[k]) {
+            state.char[k] = pick(CHAR_POOLS[k]);
+          }
+        }
+        state.char.age = Math.floor(Math.random() * 46) + 18;
+        state.char.intensity = Math.floor(Math.random() * 11);
+      }
+
+      renderControls();
+      renderOutput();
+    }
+
+    // 4. Premise & Template Builders
+    function buildPremiseData() {
+      const data = {
+        genre: getGenreLabel(state.genre),
+        world: {
+          worldType: state.world.worldType,
+          era: state.world.era,
+          systemOrConflictLabel: getMagicLabel(state.genre),
+          systemOrConflict: state.world.magicOrTech,
+          atmosphere: state.world.atmosphere,
+          tone: state.world.tone,
+          climate: state.world.climate,
+          politics: state.world.politics,
+          loomingThreat: state.world.loomingThreat,
+          startingStatus: state.world.startingStatus,
+          isNomadic: state.isNomadic
+        }
+      };
+
+      if (state.includeChar) {
+        data.character = {
+          path: state.char.role,
+          intensity: `${state.char.intensity}/10 (${INTENSITY_LABELS[state.char.intensity]})`,
+          age: state.char.age,
+          gender: state.char.gender,
+          pronouns: state.char.pronouns,
+          familyType: state.char.familyBackgroundType,
+          familyInfluence: state.char.familyPolarity,
+          companionPet: state.char.hasPet ? (state.char.earthLikePet ? "Yes (Earth-like)" : "Yes") : "No"
+        };
+      }
+      return data;
+    }
+
+    function generateScaffoldMarkdown() {
+      const w = state.world;
+      const c = state.char;
+      const sysLabel = getMagicLabel(state.genre);
+      const nomadNote = state.isNomadic ? "Nomadic / Transient" : "Settled / Anchored";
+      let md = "";
+
+      // Optional Obsidian-ready YAML frontmatter
+      if (state.includeYaml) {
+        md += `---\n`;
+        md += `title: "[WORKING_TITLE]"\n`;
+        md += `genre: "${getGenreLabel(state.genre)}"\n`;
+        md += `world_type: "${w.worldType}"\n`;
+        md += `era: "${w.era}"\n`;
+        md += `tone: "${w.tone}"\n`;
+        md += `atmosphere: "${w.atmosphere}"\n`;
+        md += `looming_threat: "${w.loomingThreat}"\n`;
+        md += `starting_status: "${w.startingStatus}"\n`;
+        md += `nomadic: ${state.isNomadic}\n`;
+        if (state.includeChar) {
+          md += `protagonist_path: "${c.role}"\n`;
+          md += `intensity: ${c.intensity}\n`;
+        }
+        md += `tags: [world-template, ${state.genre.replace(/[^a-z0-9-]/gi, '')}]\n`;
+        md += `---\n\n`;
+      }
+
+      md += `# PREMISE TEMPLATE // [WORKING_TITLE]\n`;
+      md += `**Genre Pool:** ${getGenreLabel(state.genre)} | **Tone:** ${w.tone} | **Atmosphere:** ${w.atmosphere}\n\n`;
+
+      md += `## 1. World Pillars\n`;
+      md += `- **Setting Frame:** ${w.worldType} (${w.era})\n`;
+      md += `- **Environment / Climate:** ${w.climate}\n`;
+      md += `- **${sysLabel}:** ${w.magicOrTech}\n`;
+      md += `- **Power Structure / Politics:** ${w.politics}\n`;
+      md += `- **Macro Threat / Horizon:** ${w.loomingThreat}\n`;
+      md += `- **Mobility Baseline:** ${nomadNote}\n\n`;
+
+      if (state.includeChar) {
+        md += `## 2. Protagonist Anchor\n`;
+        md += `- **Identity:** [PROTAGONIST_NAME] — ${c.age}, ${c.gender} (${c.pronouns})\n`;
+        md += `- **Narrative Path:** ${c.role} | **Starting Status:** ${w.startingStatus}\n`;
+        md += `- **Origin Network:** ${c.familyBackgroundType} (${c.familyPolarity})\n`;
+        md += `- **Stakes Calibration:** Intensity ${c.intensity}/10 — ${INTENSITY_LABELS[c.intensity]}\n`;
+        md += `- **Companion Slot:** ${c.hasPet ? (c.earthLikePet ? "[EARTH_COMPANION_SPECIES / ROLE]" : "[COMPANION_SPECIES / ROLE]") : "None (Solo Start)"}\n\n`;
+      } else {
+        md += `## 2. Protagonist Anchor\n`;
+        md += `- **Starting Status:** ${w.startingStatus} (${nomadNote})\n\n`;
+      }
+
+      md += `## 3. Premise Formula (Fill-In Scaffold)\n`;
+      md += `> In a **${w.atmosphere.toLowerCase()}**, **${w.climate.toLowerCase()}** **${w.worldType.toLowerCase()}** during the **${w.era}**, `;
+      md += `governed by **${w.politics}** and shaped by **${w.magicOrTech}**, `;
+      md += `a **${w.startingStatus.toLowerCase()}**`;
+      if (state.includeChar) {
+        md += ` (${c.role.toLowerCase()}, tied to a **${c.familyPolarity.toLowerCase()} ${c.familyBackgroundType.toLowerCase()}**)`;
+      }
+      md += ` must confront **[INCITING_DISRUPTION]** before **${w.loomingThreat}** transforms or destroys **[LOCAL_STAKES_ANCHOR]**.\n\n`;
+
+      md += `## 4. Development Prompts\n`;
+      md += `- **World Name & Hub:** [WORLD_OR_REGION_NAME] / [PRIMARY_SETTLEMENT_OR_ROUTE]\n`;
+      md += `- **Ruling Faction vs. Friction:** How does *${w.politics}* exploit or restrict *${w.magicOrTech}*?\n`;
+      md += `- **Personal Hook:** What specific obligation, debt, or goal ties a *${w.startingStatus}* to *${w.loomingThreat}*?\n`;
+      md += `- **Point of No Return:** [ACT_1_TURNING_POINT]\n`;
+      md += `- **Core Antagonist / Force:** [ANTAGONIST_ROLE_OR_SYSTEM]\n`;
+
+      // Optional 3-Act Beat Slots
+      if (state.includeActs) {
+        md += `\n## 5. Three-Act Structural Slots\n`;
+        md += `- **Act I (Status Quo & Catalyst):** Daily life as a *${w.startingStatus}* in *${w.worldType}* is disrupted by [INCITING_INCIDENT].\n`;
+        md += `- **Act II (Escalation & Midpoint):** Navigating *${w.politics}* and *${w.magicOrTech}* reveals the true cost of *${w.loomingThreat}*.\n`;
+        md += `- **Act III (Climax & Resolution):** Final confrontation at [CLIMAX_LOCATION] resulting in [NEW_WORLD_EQUILIBRIUM].\n`;
+      }
+
+      return md;
+    }
+
+    function generateCompactCard() {
+      const w = state.world;
+      const c = state.char;
+      const sysLabel = getMagicLabel(state.genre);
+
+      let out = `[${getGenreLabel(state.genre).toUpperCase()}] ${w.worldType} // ${w.era}\n`;
+      out += `============================================================\n`;
+      out += `${sysLabel.padEnd(18)}: ${w.magicOrTech}\n`;
+      out += `${"Politics".padEnd(18)}: ${w.politics}\n`;
+      out += `${"Climate".padEnd(18)}: ${w.climate}\n`;
+      out += `${"Tone / Atmo".padEnd(18)}: ${w.tone} / ${w.atmosphere}\n`;
+      out += `${"Looming Threat".padEnd(18)}: ${w.loomingThreat}\n`;
+      out += `${"Starting Status".padEnd(18)}: ${w.startingStatus}${state.isNomadic ? " (Nomad)" : ""}\n`;
+
+      if (state.includeChar) {
+        out += `------------------------------------------------------------\n`;
+        out += `${"Protagonist".padEnd(18)}: ${c.role} | Age ${c.age}, ${c.gender} (${c.pronouns})\n`;
+        out += `${"Family / Origin".padEnd(18)}: ${c.familyBackgroundType} — ${c.familyPolarity}\n`;
+        out += `${"Intensity".padEnd(18)}: ${c.intensity}/10 (${INTENSITY_LABELS[c.intensity]})\n`;
+        out += `${"Companion".padEnd(18)}: ${c.hasPet ? (c.earthLikePet ? "Yes (Earth-like)" : "Yes") : "None"}\n`;
+      }
+
+      out += `============================================================\n`;
+      out += `HOOK: [PROTAGONIST] (${w.startingStatus}) in ${w.worldType} faces ${w.loomingThreat} amid ${w.politics}.`;
+      return out;
+    }
+
+    function renderOutput() {
+      const outputEl = document.getElementById("template-output");
+      if (state.outputMode === "scaffold") {
+        outputEl.value = generateScaffoldMarkdown();
+      } else if (state.outputMode === "compact") {
+        outputEl.value = generateCompactCard();
+      } else {
+        outputEl.value = JSON.stringify(buildPremiseData(), null, 2);
+      }
+    }
+
+    // 5. UI Rendering
+    function renderGenres() {
+      const bar = document.getElementById("genre-bar");
+      bar.innerHTML = "";
+      for (const g of GENRE_META) {
+        const isActive = state.genre === g.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = [
+          "px-2.5 py-2 rounded-lg text-xs font-semibold transition border text-center",
+          g.span2 ? "col-span-2" : "",
+          isActive
+            ? "bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300 shadow-sm"
+            : "bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950/60 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
+        ].join(" ");
+        btn.textContent = g.label;
+        btn.addEventListener("click", () => {
+          state.genre = g.id;
+          initWorldForGenre(g.id, true);
+          renderControls();
+          renderOutput();
+        });
+        bar.appendChild(btn);
+      }
+      document.getElementById("combo-stat").textContent = formatComboCount(state.genre);
+    }
+
+    function createFieldRow(key, label, options, currentVal, onChange, onReroll) {
+      const locked = !!state.locks[key];
+      const row = document.createElement("div");
+      row.className = "grid grid-cols-[1fr_auto_auto] items-end gap-1.5";
+
+      // Label + Select wrapper
+      const wrap = document.createElement("div");
+      wrap.className = "min-w-0";
+
+      const lbl = document.createElement("div");
+      lbl.className = "flex items-center justify-between text-[11px] font-mono mb-1";
+      lbl.innerHTML = `<span class="uppercase tracking-wide text-zinc-500 dark:text-zinc-400 truncate">${label}</span><span class="text-zinc-400 dark:text-zinc-500 ml-2">${options.length}</span>`;
+
+      const sel = document.createElement("select");
+      sel.className = [
+        "w-full px-2.5 py-1.5 rounded-lg text-xs border outline-none transition truncate",
+        locked
+          ? "bg-sky-500/10 border-sky-500/70 text-zinc-900 dark:text-zinc-100"
+          : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 focus:border-amber-500 text-zinc-900 dark:text-zinc-100"
+      ].join(" ");
+
+      for (const opt of options) {
+        const o = document.createElement("option");
+        o.value = opt;
+        o.textContent = opt;
+        o.className = "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100";
+        if (opt === currentVal) o.selected = true;
+        sel.appendChild(o);
+      }
+
+      sel.addEventListener("change", (e) => {
+        onChange(e.target.value);
+        renderOutput();
+      });
+
+      wrap.appendChild(lbl);
+      wrap.appendChild(sel);
+
+      // Lock Button
+      const lockBtn = document.createElement("button");
+      lockBtn.type = "button";
+      lockBtn.title = locked ? "Unlock field" : "Lock field";
+      lockBtn.setAttribute("aria-label", locked ? `Unlock ${label}` : `Lock ${label}`);
+      lockBtn.className = [
+        "h-[30px] w-[30px] rounded-lg border flex items-center justify-center transition",
+        locked
+          ? "bg-sky-500/15 border-sky-500 text-sky-600 dark:text-sky-400"
+          : "bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+      ].join(" ");
+      lockBtn.innerHTML = locked
+        ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+      lockBtn.addEventListener("click", () => {
+        state.locks[key] = !state.locks[key];
+        renderControls();
+      });
+
+      // Single-field Reroll Button
+      const rollBtn = document.createElement("button");
+      rollBtn.type = "button";
+      rollBtn.title = `Reroll ${label}`;
+      rollBtn.setAttribute("aria-label", `Reroll ${label}`);
+      rollBtn.className = "h-[30px] w-[30px] rounded-lg border bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-center transition";
+      rollBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`;
+      rollBtn.addEventListener("click", () => {
+        onReroll();
+        renderControls();
+        renderOutput();
+      });
+
+      row.appendChild(wrap);
+      row.appendChild(lockBtn);
+      row.appendChild(rollBtn);
+      return row;
+    }
+
+    function renderControls() {
+      renderGenres();
+
+      // Render World Fields
+      const wf = document.getElementById("world-fields");
+      wf.innerHTML = "";
+      const pool = WORLD_POOLS[state.genre];
+      for (const k of WORLD_KEYS) {
+        const label = k === "magicOrTech" ? getMagicLabel(state.genre) : FIELD_LABELS[k];
+        wf.appendChild(createFieldRow(
+          k,
+          label,
+          pool[k],
+          state.world[k],
+          (val) => { state.world[k] = val; },
+          () => { state.world[k] = pick(pool[k]); }
+        ));
+      }
+
+      document.getElementById("chk-nomadic").checked = state.isNomadic;
+      document.getElementById("chk-include-char").checked = state.includeChar;
+
+      // Render Character Section
+      const charSection = document.getElementById("char-section");
+      charSection.classList.toggle("hidden", !state.includeChar);
+
+      const cf = document.getElementById("char-fields");
+      cf.innerHTML = "";
+      for (const k of Object.keys(CHAR_POOLS)) {
+        cf.appendChild(createFieldRow(
+          k,
+          FIELD_LABELS[k],
+          CHAR_POOLS[k],
+          state.char[k],
+          (val) => { state.char[k] = val; },
+          () => { state.char[k] = pick(CHAR_POOLS[k]); }
+        ));
+      }
+
+      document.getElementById("rng-intensity").value = state.char.intensity;
+      document.getElementById("intensity-label").textContent = `${state.char.intensity} — ${INTENSITY_LABELS[state.char.intensity]}`;
+      document.getElementById("rng-age").value = state.char.age;
+      document.getElementById("age-label").textContent = state.char.age;
+      document.getElementById("chk-pet").checked = state.char.hasPet;
+      document.getElementById("chk-earth-pet").checked = state.char.earthLikePet;
+    }
+
+    function renderBatch() {
+      document.getElementById("pin-count").textContent = state.pinned.length;
+      const list = document.getElementById("batch-list");
+      list.innerHTML = "";
+
+      if (state.pinned.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-zinc-400 dark:text-zinc-500 py-8 px-3">No templates pinned yet.<br/>Click <span class="font-semibold text-zinc-600 dark:text-zinc-300">+ Pin to Batch</span> to collect rolls.</div>`;
+        return;
+      }
+
+      state.pinned.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-600 dark:text-amber-400">
+            <span>#${idx + 1} ${item.data.genre}</span>
+          </div>
+          <div class="text-xs text-zinc-700 dark:text-zinc-300 truncate" title="${item.data.world.worldType}">${item.data.world.worldType} &bull; ${item.data.world.era}</div>
+          <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate" title="${item.data.world.loomingThreat}">${item.data.world.loomingThreat}</div>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "flex items-center gap-1.5 pt-1.5";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "px-2 py-1 rounded text-[11px] font-medium bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-amber-500 transition";
+        loadBtn.textContent = "Load";
+        loadBtn.addEventListener("click", () => {
+          document.getElementById("template-output").value = item.markdown;
+          showToast(`Loaded pinned #${idx + 1} into editor`);
+        });
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "px-2 py-1 rounded text-[11px] font-medium text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition";
+        rmBtn.textContent = "Remove";
+        rmBtn.addEventListener("click", () => {
+          state.pinned.splice(idx, 1);
+          renderBatch();
+        });
+
+        actions.appendChild(loadBtn);
+        actions.appendChild(rmBtn);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
+    // 6. Utilities (Toast, Clipboard via execCommand, File Download)
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-2");
+      }, 1900);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(temp);
+        if (ok) {
+          showToast("Copied to clipboard");
+          return;
+        }
+      } catch (err) {
+        console.error("Clipboard copy fallback error:", err);
+      }
+      showToast("Select text and press Ctrl+C / Cmd+C");
+    }
+
+    function downloadFile(filename, content, mime) {
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        console.error("Download failed:", err);
+        showToast("Export failed in this browser");
+      }
+    }
+
+    // 7. Event Listeners
+    document.getElementById("btn-toggle-controls").addEventListener("click", () => {
+      document.getElementById("controls-panel").classList.toggle("lg:hidden");
+    });
+
+    document.getElementById("btn-roll").addEventListener("click", () => {
+      rollUnlocked();
+      showToast("Rolled unlocked parameters");
+    });
+
+    document.getElementById("btn-unlock-all").addEventListener("click", () => {
+      state.locks = {};
+      renderControls();
+      showToast("All fields unlocked");
+    });
+
+    document.getElementById("btn-toggle-batch").addEventListener("click", () => {
+      document.getElementById("batch-pane").classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    document.getElementById("chk-nomadic").addEventListener("change", (e) => {
+      state.isNomadic = e.target.checked;
+      renderOutput();
+    });
+
+    document.getElementById("chk-include-char").addEventListener("change", (e) => {
+      state.includeChar = e.target.checked;
+      renderControls();
+      renderOutput();
+    });
+
+    document.getElementById("chk-yaml").addEventListener("change", (e) => {
+      state.includeYaml = e.target.checked;
+      renderOutput();
+    });
+
+    document.getElementById("chk-acts").addEventListener("change", (e) => {
+      state.includeActs = e.target.checked;
+      renderOutput();
+    });
+
+    document.getElementById("rng-intensity").addEventListener("input", (e) => {
+      state.char.intensity = parseInt(e.target.value, 10);
+      document.getElementById("intensity-label").textContent = `${state.char.intensity} — ${INTENSITY_LABELS[state.char.intensity]}`;
+      renderOutput();
+    });
+
+    document.getElementById("rng-age").addEventListener("input", (e) => {
+      state.char.age = parseInt(e.target.value, 10);
+      document.getElementById("age-label").textContent = state.char.age;
+      renderOutput();
+    });
+
+    document.getElementById("chk-pet").addEventListener("change", (e) => {
+      state.char.hasPet = e.target.checked;
+      renderOutput();
+    });
+
+    document.getElementById("chk-earth-pet").addEventListener("change", (e) => {
+      state.char.earthLikePet = e.target.checked;
+      renderOutput();
+    });
+
+    // Output mode tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("bg-white", "dark:bg-zinc-900", "text-amber-600", "dark:text-amber-400", "shadow-sm");
+          b.classList.add("text-zinc-600", "dark:text-zinc-400");
+        });
+        btn.classList.add("bg-white", "dark:bg-zinc-900", "text-amber-600", "dark:text-amber-400", "shadow-sm");
+        btn.classList.remove("text-zinc-600", "dark:text-zinc-400");
+        state.outputMode = btn.dataset.mode;
+        renderOutput();
+      });
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", () => {
+      copyTextSafe(document.getElementById("template-output").value);
+    });
+
+    document.getElementById("btn-export-md").addEventListener("click", () => {
+      const content = state.outputMode === "scaffold"
+        ? document.getElementById("template-output").value
+        : generateScaffoldMarkdown();
+      downloadFile(`premise_${state.genre}.md`, content, "text/markdown");
+      showToast("Exported Markdown (.md)");
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      downloadFile(`premise_${state.genre}.json`, JSON.stringify(buildPremiseData(), null, 2), "application/json");
+      showToast("Exported JSON (.json)");
+    });
+
+    document.getElementById("btn-pin").addEventListener("click", () => {
+      state.pinned.push({
+        data: buildPremiseData(),
+        markdown: generateScaffoldMarkdown()
+      });
+      renderBatch();
+      document.getElementById("batch-pane").classList.remove("hidden");
+      showToast(`Pinned template #${state.pinned.length}`);
+    });
+
+    document.getElementById("btn-clear-batch").addEventListener("click", () => {
+      state.pinned = [];
+      renderBatch();
+      showToast("Cleared pinned batch");
+    });
+
+    document.getElementById("btn-export-batch-md").addEventListener("click", () => {
+      if (!state.pinned.length) return showToast("Pinned batch is empty");
+      const joined = state.pinned.map((p, i) => `<!-- TEMPLATE ${i + 1} -->\n` + p.markdown).join("\n---\n\n");
+      downloadFile("premise_templates_batch.md", joined, "text/markdown");
+      showToast(`Exported ${state.pinned.length} templates (.md)`);
+    });
+
+    document.getElementById("btn-export-batch-json").addEventListener("click", () => {
+      if (!state.pinned.length) return showToast("Pinned batch is empty");
+      const joined = JSON.stringify(state.pinned.map((p) => p.data), null, 2);
+      downloadFile("premise_templates_batch.json", joined, "application/json");
+      showToast(`Exported ${state.pinned.length} templates (.json)`);
+    });
+
+    // Keyboard shortcuts (safely ignored while typing in inputs/selects/textarea)
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+      const key = e.key.toLowerCase();
+      if (key === "h") {
+        document.getElementById("controls-panel").classList.toggle("lg:hidden");
+      } else if (key === "r") {
+        rollUnlocked();
+        showToast("Rolled unlocked parameters");
+      }
+    });
+
+    // 8. Initialize Application
+    initWorldForGenre(state.genre, false);
+    renderControls();
+    renderOutput();
+    renderBatch();
+  </script>
+</body>
+</html>

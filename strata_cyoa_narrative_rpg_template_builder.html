@@ -1,0 +1,3392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>STRATA // CYOA — Narrative & RPG Template Builder</title>
+
+  <style>
+    /* =========================================================================
+       STRATA TONAL MINIMALIST DESIGN SYSTEM (100% OFFLINE / ZERO CDN)
+       Flat whole colors, crisp matte contrast, zero drop shadows, zero neon.
+       ========================================================================= */
+    :root {
+      --bg-canvas: #EBE6DD;
+      --bg-surface-1: #E1DBD0;
+      --bg-surface-2: #D5CEC2;
+      --bg-surface-3: #C6BEB0;
+      --bg-card: #F3EFE8;
+      --text-primary: #22201D;
+      --text-secondary: #534E46;
+      --text-muted: #767066;
+      --text-on-accent: #F7F4EE;
+      --border-subtle: #CBC3B5;
+
+      /* Solid Categorical Matte Accents */
+      --accent-sage: #4B6B56;      /* Passage / Progress / Accept */
+      --accent-slate: #435D70;     /* Card / Systems / Deflect */
+      --accent-ochre: #966B30;     /* Sticky / Caution / Goal */
+      --accent-terra: #964B3B;     /* Ending / Threat / Reject */
+      --accent-charcoal: #32302C;  /* Primary Actions */
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #1B1A18;
+      --bg-surface-1: #242320;
+      --bg-surface-2: #2F2E2A;
+      --bg-surface-3: #3C3A35;
+      --bg-card: #292824;
+      --text-primary: #EAE5DC;
+      --text-secondary: #ABA59A;
+      --text-muted: #7D786E;
+      --text-on-accent: #F7F4EE;
+      --border-subtle: #3B3934;
+
+      --accent-sage: #557A62;
+      --accent-slate: #4E6D82;
+      --accent-ochre: #A87A3B;
+      --accent-terra: #A85746;
+      --accent-charcoal: #4A4741;
+    }
+
+    /* Offline Preflight Reset (replaces Tailwind Preflight) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      box-shadow: none !important;
+      border-width: 0;
+      border-style: solid;
+      border-color: var(--border-subtle);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, p, article { margin: 0; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select {
+      background-image: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono-ui { font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace; }
+    .font-book { font-family: "New York", Georgia, "Times New Roman", serif; }
+
+    .surface-canvas { background-color: var(--bg-canvas); }
+    .surface-1 { background-color: var(--bg-surface-1); }
+    .surface-2 { background-color: var(--bg-surface-2); }
+    .surface-3 { background-color: var(--bg-surface-3); }
+    .surface-card { background-color: var(--bg-card); }
+    .surface-card\/85 { background-color: var(--bg-card); opacity: 0.9; }
+    .border-subtle { border-color: var(--border-subtle); }
+    .border-charcoal { border-color: var(--accent-charcoal); }
+
+    .text-main { color: var(--text-primary); }
+    .text-sub { color: var(--text-secondary); }
+    .text-faint { color: var(--text-muted); }
+
+    .bg-transparent { background-color: transparent; }
+    .bg-sage { background-color: var(--accent-sage); color: var(--text-on-accent); }
+    .bg-slate { background-color: var(--accent-slate); color: var(--text-on-accent); }
+    .bg-ochre { background-color: var(--accent-ochre); color: var(--text-on-accent); }
+    .bg-terra { background-color: var(--accent-terra); color: var(--text-on-accent); }
+    .bg-charcoal { background-color: var(--accent-charcoal); color: var(--text-on-accent); }
+
+    .flat-btn {
+      border-radius: 0.65rem;
+      transition: opacity 0.14s ease, transform 0.08s ease, background-color 0.14s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .flat-btn:hover { opacity: 0.9; }
+    .flat-btn:active { transform: scale(0.985); }
+    .flat-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+    .flat-input, .flat-select, .flat-textarea {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 0.65rem;
+      transition: border-color 0.15s ease;
+    }
+    .flat-input:focus, .flat-select:focus, .flat-textarea:focus {
+      outline: none;
+      border-color: var(--accent-charcoal);
+    }
+
+    /* Graph Canvas Grid Background (touch-action: none for iPad pan/pinch) */
+    .graph-grid {
+      background-image: radial-gradient(var(--border-subtle) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      touch-action: none;
+    }
+    .graph-panning {
+      cursor: grabbing !important;
+    }
+
+    .graph-node {
+      position: absolute;
+      width: 196px;
+      border-radius: 0.75rem;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      border: 2px solid transparent;
+      transition: border-color 0.12s ease;
+    }
+    .graph-node:active { cursor: grabbing; }
+    .graph-node.selected { border-color: var(--accent-charcoal); }
+    .graph-node.link-source { border-color: var(--accent-sage); }
+    .graph-node.link-target-hover { border-color: var(--accent-ochre); }
+
+    /* Visual Connect Ports on Nodes */
+    .node-port-in {
+      position: absolute;
+      left: -7px;
+      top: 40px;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: var(--bg-surface-3);
+      border: 2px solid var(--bg-card);
+      pointer-events: none;
+    }
+    .node-port-out {
+      position: absolute;
+      right: -9px;
+      top: 37px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: var(--accent-charcoal);
+      color: var(--text-on-accent);
+      border: 2px solid var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: crosshair;
+      touch-action: none;
+      z-index: 5;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .node-port-out:hover {
+      transform: scale(1.2);
+      background-color: var(--accent-sage);
+    }
+
+    /* Clickable SVG Edges */
+    .edge-hit {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    /* Segmented Clock Bar */
+    .clock-seg {
+      height: 10px;
+      border-radius: 3px;
+      background-color: var(--bg-surface-3);
+      transition: background-color 0.18s ease;
+    }
+    .clock-seg.filled-progress { background-color: var(--accent-sage); }
+    .clock-seg.filled-threat { background-color: var(--accent-terra); }
+    .clock-seg.filled-deadline { background-color: var(--accent-ochre); }
+
+    /* Die Tile */
+    .die-tile {
+      width: 42px;
+      height: 42px;
+      border-radius: 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.1s ease, border-color 0.12s ease;
+    }
+    .die-tile.selected { border-color: var(--text-primary); transform: translateY(-2px); }
+
+    /* =========================================================================
+       SELF-CONTAINED OFFLINE UTILITY CLASSES
+       ========================================================================= */
+    .hidden { display: none; }
+    .guides-hidden .guide-only { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-1 { grid-column: span 1 / span 1; }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .col-span-3 { grid-column: span 3 / span 3; }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .bottom-3 { bottom: 0.75rem; }
+    .bottom-5 { bottom: 1.25rem; }
+    .right-3 { right: 0.75rem; }
+    .right-5 { right: 1.25rem; }
+    .left-3 { left: 0.75rem; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .origin-top-left { transform-origin: top left; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[48px\] { min-width: 48px; }
+    .min-h-\[320px\] { min-height: 320px; }
+    .min-h-\[340px\] { min-height: 340px; }
+    .min-h-\[420px\] { min-height: 420px; }
+    .min-h-\[540px\] { min-height: 540px; }
+    .min-h-\[580px\] { min-height: 580px; }
+    .max-w-full { max-width: 100%; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-\[1600px\] { max-width: 1600px; }
+    .max-h-\[520px\] { max-height: 520px; }
+    .max-h-\[760px\] { max-height: 760px; }
+
+    .w-full { width: 100%; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-4 { width: 1rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .w-20 { width: 5rem; }
+    .w-28 { width: 7rem; }
+    .w-32 { width: 8rem; }
+    .w-44 { width: 11rem; }
+    .h-full { height: 100%; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-4 { height: 1rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
+
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-auto { margin-top: auto; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .ml-0\.5 { margin-left: 0.125rem; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+
+    .text-\[9px\] { font-size: 9px; line-height: 1.25; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.35; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .uppercase { text-transform: uppercase; }
+    .italic { font-style: italic; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .border { border-width: 1px; }
+    .border-2 { border-width: 2px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-t-\[10px\] { border-top-left-radius: 10px; border-top-right-radius: 10px; }
+
+    .opacity-0 { opacity: 0; }
+    .opacity-30 { opacity: 0.3; }
+    .opacity-85 { opacity: 0.85; }
+    .opacity-100 { opacity: 1; }
+    .pointer-events-none { pointer-events: none; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-grab { cursor: grab; }
+    .transition-opacity { transition: opacity 0.2s ease; }
+    .duration-200 { transition-duration: 200ms; }
+    .focus\:outline-none:focus { outline: none; }
+    .hover\:text-main:hover { color: var(--text-primary); }
+    .hover\:surface-2:hover { background-color: var(--bg-surface-2); }
+
+    @media (min-width: 640px) {
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-7 { padding: 1.75rem; }
+      .sm\:w-56 { width: 14rem; }
+      .sm\:w-64 { width: 16rem; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .md\:col-span-5 { grid-column: span 5 / span 5; }
+      .md\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+    .author-pane-h {
+      height: 420px;
+    }
+    @media (min-width: 768px) {
+      .author-pane-h {
+        height: calc(100vh - 220px);
+        min-height: 480px;
+        max-height: 760px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+      .lg\:min-h-\[620px\] { min-height: 620px; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .xl\:col-span-5 { grid-column: span 5 / span 5; }
+      .xl\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bg-surface-3); border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =======================================================================
+       TOP NAVIGATION BAR
+       ======================================================================= -->
+  <header class="surface-1 border-b border-subtle sticky top-0 z-40 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-charcoal flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+          <circle cx="3.5" cy="8" r="2.2"/>
+          <circle cx="12.5" cy="3.5" r="2.2"/>
+          <circle cx="12.5" cy="12.5" r="2.2"/>
+          <path d="M5.5 7.2L10.5 4.3M5.5 8.8L10.5 11.7" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">STRATA // CYOA</span>
+          <span id="headerTemplateBadge" class="surface-2 font-mono-ui text-[10px] px-1.5 py-0.5 rounded text-sub">Arm &amp; Fingers</span>
+        </div>
+        <input id="projectTitleInput" type="text" class="bg-transparent font-bold text-sm sm:text-base text-main focus:outline-none w-44 sm:w-64 truncate" value="The Glass Meridian" aria-label="Project Title" />
+      </div>
+    </div>
+
+    <!-- 5 Focused Workspace Tabs -->
+    <nav id="mainTabs" class="flex items-center gap-1 surface-2 p-1 rounded-xl overflow-x-auto max-w-full">
+      <button data-tab="templates" class="tab-btn flat-btn px-3 py-1.5 text-xs font-semibold">1. Templates</button>
+      <button data-tab="author" class="tab-btn flat-btn px-3 py-1.5 text-xs font-semibold">2. Author</button>
+      <button data-tab="systems" class="tab-btn flat-btn px-3 py-1.5 text-xs font-semibold">3. Systems</button>
+      <button data-tab="playtest" class="tab-btn flat-btn px-3 py-1.5 text-xs font-semibold">4. Playtest</button>
+      <button data-tab="qa" class="tab-btn flat-btn px-3 py-1.5 text-xs font-semibold">5. QA &amp; Export</button>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <button id="guidesToggleBtn" class="flat-btn bg-sage px-2.5 py-1.5 text-xs font-semibold" title="Show or hide inline area explanations">
+        Guides: ON
+      </button>
+      <button id="themeToggleBtn" class="flat-btn surface-2 px-2.5 py-1.5 text-xs font-medium text-main" title="Toggle Archival Stone / Basalt Dark">
+        Theme
+      </button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       WORKSPACE VIEWS (One Focused View At A Time)
+       ======================================================================= -->
+  <main class="flex-1 flex flex-col max-w-[1600px] w-full mx-auto p-3 sm:p-5 gap-4">
+
+    <!-- =====================================================================
+         VIEW 1: STARTER TEMPLATE WIZARD
+         ===================================================================== -->
+    <section id="view-templates" class="view-panel hidden flex-col gap-5">
+      <div class="surface-1 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">01 // Macro-Topology Scaffold</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-1">Choose a Structural Pattern Before Drafting</h2>
+          <p class="text-xs sm:text-sm text-sub mt-1.5 leading-relaxed">
+            Pick <strong>Start Blank Blueprint</strong> to scaffold empty, ready-to-write nodes that explain what belongs in each spot (no fake lore to delete), or click <strong>Playable Example</strong> to inspect a finished mini-story in action.
+          </p>
+        </div>
+        <div class="surface-card border border-subtle rounded-xl p-3.5 text-xs shrink-0 max-w-xs">
+          <div class="font-mono-ui text-[10px] uppercase text-sub">Unified 3-Layer Runtime</div>
+          <div class="font-semibold mt-1">Narrative Engine → Text Engine → Swappable UI</div>
+          <p class="text-[11px] text-sub mt-1">All 5 templates compile to the exact same normalized JSON schema and print-book pipeline.</p>
+        </div>
+      </div>
+
+      <div id="templateCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Populated by renderTemplates() -->
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: DUAL MACRO-GRAPH + PROSE & EDGE AUTHORING EDITOR
+         ===================================================================== -->
+    <section id="view-author" class="view-panel hidden flex-col gap-3 flex-1">
+      <!-- Area Explanation Banner -->
+      <div class="guide-only surface-card border border-subtle rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub font-bold">What This Area Is For:</span>
+          <span class="text-sub ml-1"><strong>Left Canvas</strong> maps your story’s macro-shape (drag nodes, pan, zoom). <strong>Right Inspector</strong> is where you write prose, set conditions, and wire choices for the selected node.</span>
+        </div>
+      </div>
+
+      <!-- Compact Author Toolbar -->
+      <div class="surface-1 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="addNodeBtn" class="flat-btn bg-charcoal px-3 py-1.5 text-xs font-semibold">+ Add Node</button>
+          <button id="linkModeBtn" class="flat-btn surface-2 px-3 py-1.5 text-xs font-semibold text-main" title="Tap a source node, then tap a target node to connect them">⇄ Link Nodes</button>
+          <button id="autoLayoutBtn" class="flat-btn surface-2 px-3 py-1.5 text-xs font-medium text-main">Auto-Arrange Graph</button>
+          <input id="nodeSearchInput" type="text" class="flat-input px-2.5 py-1.5 text-xs w-44 sm:w-56" placeholder="Search nodes or prose..." />
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-mono-ui text-sub">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sage inline-block"></span>Passage</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate inline-block"></span>Card</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-ochre inline-block"></span>Sticky</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-terra inline-block"></span>Ending</span>
+        </div>
+      </div>
+
+      <!-- Dual Split: Left Macro-Graph Canvas, Right Focused Node/Prose Form -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <!-- Macro-Graph Canvas -->
+        <div class="md:col-span-7 surface-card border border-subtle rounded-2xl relative overflow-hidden select-none cursor-grab graph-grid author-pane-h" id="graphViewport">
+          <div id="graphStage" class="absolute top-0 left-0 origin-top-left" style="width: 3000px; height: 2200px;">
+            <svg id="graphEdgesSvg" class="absolute inset-0 pointer-events-none" width="3000" height="2200"></svg>
+            <div id="graphNodesLayer" class="absolute inset-0"></div>
+          </div>
+
+          <!-- Active Linking / Edge Disconnect Floating HUD -->
+          <div id="graphActionBanner" class="hidden absolute top-3 left-3 right-3 z-20 surface-1 border border-charcoal rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="graphActionText" class="font-medium text-main"></span>
+            <div id="graphActionButtons" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <!-- Floating Zoom & Pan Controls -->
+          <div id="graphControlsHud" class="absolute bottom-3 right-3 z-20 surface-1 border border-subtle rounded-xl p-1 flex items-center gap-1">
+            <button id="zoomOutBtn" type="button" class="flat-btn surface-2 w-7 h-7 text-xs font-bold text-main" title="Zoom Out">−</button>
+            <button id="zoomResetBtn" type="button" class="flat-btn surface-card px-2 h-7 font-mono-ui text-[11px] font-semibold text-main min-w-[48px]" title="Reset Zoom to 100%">100%</button>
+            <button id="zoomInBtn" type="button" class="flat-btn surface-2 w-7 h-7 text-xs font-bold text-main" title="Zoom In">+</button>
+            <button id="zoomFitBtn" type="button" class="flat-btn bg-charcoal px-2.5 h-7 text-[11px] font-semibold ml-0.5" title="Fit All Nodes in View">Fit</button>
+          </div>
+          <div class="absolute bottom-3 left-3 z-10 pointer-events-none font-mono-ui text-[10px] text-faint surface-card/85 px-2 py-1 rounded-lg">
+            Drag nodes to move • Drag ● port to connect • Tap line to disconnect
+          </div>
+        </div>
+
+        <!-- Focused Node & Edge Inspector (90% static data / 10% dynamic scripting) -->
+        <div class="md:col-span-5 surface-1 rounded-2xl p-4 flex flex-col gap-3 overflow-y-auto author-pane-h" id="nodeEditorPanel">
+          <!-- Rendered dynamically by renderNodeEditor() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: TYPED QUALITIES, FAIR-MATH, CLOCKS & LOCATIONS REGISTRY
+         ===================================================================== -->
+    <section id="view-systems" class="view-panel hidden flex-col gap-4">
+      <div class="guide-only surface-card border border-subtle rounded-xl px-4 py-2.5 text-xs text-sub">
+        <span class="font-mono-ui text-[10px] uppercase tracking-wider font-bold">What This Area Is For:</span>
+        Define the invisible rules that make choices matter later—<strong>Qualities</strong> (stats, traits, flags), <strong>Clocks</strong> (countdowns &amp; progress bars that trigger scenes when full), and <strong>Locations</strong> (map areas for RPG/storylet mode).
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Typed Qualities Registry -->
+        <div class="xl:col-span-7 surface-1 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Typed Variable Taxonomy</span>
+              <h3 class="text-base font-bold">Qualities, Opposed Pairs &amp; Resources</h3>
+            </div>
+            <button id="addQualityBtn" class="flat-btn bg-charcoal px-3 py-1.5 text-xs font-semibold">+ Add Quality</button>
+          </div>
+          <p class="text-xs text-sub">
+            Mix skills with opposed personality pairs (0–100 Fairmath <code class="font-mono-ui">%+</code>/<code class="font-mono-ui">%-</code>), virtues, world stats, and independent goals so choices aren't reduced to "click highest stat."
+          </p>
+          <div id="qualitiesList" class="flex flex-col gap-2"></div>
+
+          <!-- Interactive Fairmath Sandbox -->
+          <div class="surface-card border border-subtle rounded-xl p-3.5 mt-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Fairmath Calibration Tester (ChoiceScript %+ / %-)</span>
+              <span id="fairmathResult" class="font-mono-ui text-xs font-semibold text-main">50 %+ 20 = 60</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="text-sub">Base (0–100):</label>
+              <input id="fmBase" type="number" min="0" max="100" value="50" class="flat-input px-2 py-1 w-16 font-mono-ui text-xs" />
+              <select id="fmOp" class="flat-select px-2 py-1 font-mono-ui text-xs">
+                <option value="%+">%+ (FairAdd)</option>
+                <option value="%-">%- (FairSub)</option>
+              </select>
+              <label class="text-sub">Delta %:</label>
+              <input id="fmDelta" type="number" min="1" max="90" value="20" class="flat-input px-2 py-1 w-16 font-mono-ui text-xs" />
+              <span class="text-[11px] text-faint">5–10% small • 20–30% major • 40% extreme</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clocks & RPG Locations -->
+        <div class="xl:col-span-5 flex flex-col gap-4">
+          <!-- Segmented Clocks -->
+          <div class="surface-1 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Multi-Turn Arcs &amp; Menaces</span>
+                <h3 class="text-base font-bold">Segmented Clocks</h3>
+              </div>
+              <button id="addClockBtn" class="flat-btn bg-charcoal px-3 py-1.5 text-xs font-semibold">+ Add Clock</button>
+            </div>
+            <div id="clocksList" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <!-- RPG Spatial Locations -->
+          <div class="surface-1 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Flow Path B // Spatial Hub</span>
+                <h3 class="text-base font-bold">World Locations</h3>
+              </div>
+              <button id="addLocationBtn" class="flat-btn bg-charcoal px-3 py-1.5 text-xs font-semibold">+ Add Location</button>
+            </div>
+            <div id="locationsList" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 4: PLAY-AS-YOU-WRITE PREVIEWER (SWAPPABLE BOOK / RPG HUB UI)
+         ===================================================================== -->
+    <section id="view-playtest" class="view-panel hidden flex-col gap-4">
+      <div class="guide-only surface-card border border-subtle rounded-xl px-4 py-2.5 text-xs text-sub">
+        <span class="font-mono-ui text-[10px] uppercase tracking-wider font-bold">What This Area Is For:</span>
+        Test your story live as you write. Swap between <strong>Reader / Book UI</strong> (classic passage flow) and <strong>RPG Spatial Hub UI</strong> (cycles, action dice, unlocked cards). Tweak numbers in the right sidebar to test locked branches without replaying.
+      </div>
+      <!-- Runtime Controls Bar -->
+      <div class="surface-1 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono-ui text-[10px] uppercase text-sub">UI Shell:</span>
+          <div class="surface-2 p-0.5 rounded-lg inline-flex gap-1">
+            <button id="shellBookBtn" class="flat-btn px-3 py-1 text-xs font-semibold">Reader / Book UI</button>
+            <button id="shellRpgBtn" class="flat-btn px-3 py-1 text-xs font-semibold">RPG Spatial Hub UI</button>
+          </div>
+          <span id="runtimeSaliencyBadge" class="surface-2 font-mono-ui text-[10px] px-2 py-1 rounded text-sub">Saliency: Best Least-Recent</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="undoPlayBtn" class="flat-btn surface-2 px-3 py-1.5 text-xs font-medium text-main">↶ Undo</button>
+          <button id="restartPlayBtn" class="flat-btn bg-charcoal px-3 py-1.5 text-xs font-semibold">↺ Restart Run</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Active Swappable Frontend -->
+        <div class="lg:col-span-8 surface-card border border-subtle rounded-2xl p-5 sm:p-7 min-h-[540px] flex flex-col gap-5" id="runtimeViewport">
+          <!-- Rendered dynamically by renderRuntimeUI() -->
+        </div>
+
+        <!-- Live State & Recency Inspector -->
+        <aside class="lg:col-span-4 surface-1 rounded-2xl p-4 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Live Engine State</span>
+              <h3 class="text-sm font-bold">Variables, Clocks &amp; Recency</h3>
+            </div>
+            <span id="playStepBadge" class="font-mono-ui text-[10px] surface-2 px-2 py-0.5 rounded text-sub">Turn 0</span>
+          </div>
+
+          <div id="liveVarsPanel" class="flex flex-col gap-2"></div>
+
+          <div id="liveClocksPanel" class="flex flex-col gap-2"></div>
+
+          <!-- 10-Slot Heaven's Vault Recency Buffer -->
+          <div class="surface-card border border-subtle rounded-xl p-3 flex flex-col gap-1.5">
+            <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Recency Buffer (10-Slot Thoughts)</span>
+            <div id="recencyBufferList" class="flex flex-wrap gap-1 text-[11px] font-mono-ui"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 5: 3-TIER AUTOMATED QA SUITE & DUAL DIGITAL/PRINT EXPORT
+         ===================================================================== -->
+    <section id="view-qa" class="view-panel hidden flex-col gap-4">
+      <div class="guide-only surface-card border border-subtle rounded-xl px-4 py-2.5 text-xs text-sub">
+        <span class="font-mono-ui text-[10px] uppercase tracking-wider font-bold">What This Area Is For:</span>
+        <strong>Left (3-Tier QA)</strong> automatically catches broken links, typos, soft-locks, and pacing balance across hundreds of simulated runs. <strong>Right (Compiler)</strong> exports your project to JSON, a shuffled print gamebook, or a Graphviz map.
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 3-Tier Automated QA Suite -->
+        <div class="lg:col-span-6 surface-1 rounded-2xl p-5 flex flex-col gap-4">
+          <div>
+            <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Choice of Games / Twine QA Pattern</span>
+            <h3 class="text-lg font-bold">3-Tier Automated Testing Suite</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="runLintBtn" class="flat-btn bg-sage px-3.5 py-2 text-xs font-semibold">1. Static Graph Linter</button>
+            <button id="runQuicktestBtn" class="flat-btn bg-slate px-3.5 py-2 text-xs font-semibold">2. Quicktest (Exhaustive)</button>
+            <button id="runRandomtestBtn" class="flat-btn bg-charcoal px-3.5 py-2 text-xs font-semibold">3. Randomtest (Monte Carlo)</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs surface-card border border-subtle rounded-xl p-3">
+            <label class="font-mono-ui text-[11px] text-sub">Seed:</label>
+            <input id="rtSeedInput" type="number" value="4207" class="flat-input px-2 py-1 w-20 font-mono-ui text-xs" />
+            <label class="font-mono-ui text-[11px] text-sub">Runs:</label>
+            <select id="rtRunsSelect" class="flat-select px-2 py-1 font-mono-ui text-xs">
+              <option value="100">100 runs</option>
+              <option value="300" selected>300 runs</option>
+              <option value="1000">1,000 runs</option>
+            </select>
+            <span class="text-[11px] text-faint">Deterministic PRNG + avoid-used bias</span>
+          </div>
+
+          <div id="qaOutputPanel" class="surface-card border border-subtle rounded-xl p-4 flex flex-col gap-3 min-h-[340px] max-h-[520px] overflow-y-auto text-xs">
+            <p class="text-sub">Run any QA pass above to audit broken links, orphan nodes, undeclared variables, dead ends, average playthrough word count, and node hit-count heatmaps.</p>
+          </div>
+        </div>
+
+        <!-- Dual Digital + Print Gamebook Compiler -->
+        <div class="lg:col-span-6 surface-1 rounded-2xl p-5 flex flex-col gap-4">
+          <div>
+            <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Unified Schema → Digital or Print</span>
+            <h3 class="text-lg font-bold">Dual Export &amp; Print Gamebook Compiler</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="exportJsonBtn" class="flat-btn bg-charcoal px-3 py-2 text-xs font-semibold">Normalized JSON</button>
+            <button id="exportPrintBtn" class="flat-btn bg-ochre px-3 py-2 text-xs font-semibold">Print Gamebook (Modulo Shuffle)</button>
+            <button id="exportDotBtn" class="flat-btn bg-slate px-3 py-2 text-xs font-semibold">Graphviz DOT Map</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs surface-card border border-subtle rounded-xl p-3">
+            <label class="font-mono-ui text-[11px] text-sub">Flying Buffalo Skip-Step:</label>
+            <input id="moduloStepInput" type="number" value="23" min="3" max="97" class="flat-input px-2 py-1 w-16 font-mono-ui text-xs" />
+            <span class="text-[11px] text-faint">Pins Start = §1, shuffles slugs to §1..N avoiding adjacent spoilers</span>
+          </div>
+
+          <textarea id="exportPreviewBox" readonly class="flat-textarea w-full flex-1 min-h-[320px] p-3.5 font-mono-ui text-[11px] leading-relaxed" placeholder="Select an export target above to compile..."></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="exportMetaLabel" class="font-mono-ui text-[11px] text-sub">Ready to compile</span>
+            <div class="flex items-center gap-2">
+              <button id="copyExportBtn" class="flat-btn surface-2 px-3.5 py-2 text-xs font-semibold text-main">Copy Output</button>
+              <button id="downloadExportBtn" class="flat-btn bg-charcoal px-3.5 py-2 text-xs font-semibold">Download File</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-charcoal px-4 py-2.5 rounded-xl text-xs font-semibold opacity-0 pointer-events-none transition-opacity duration-200">
+    Saved
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION ENGINE: UNIFIED SCHEMA, 3-LAYER RUNTIME, QA & COMPILER
+       ========================================================================= -->
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2100);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+
+    function generateUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function wordCount(text) {
+      const cleaned = String(text || '').trim();
+      return cleaned ? cleaned.split(/\s+/).length : 0;
+    }
+
+    // =========================================================================
+    // 1. STAT MATH HELPERS (ChoiceScript Fairmath & Seeded PRNG)
+    // =========================================================================
+    function fairAdd(x, y) {
+      const base = Math.max(0, Math.min(100, Number(x) || 0));
+      const delta = Math.max(0, Math.min(100, Number(y) || 0));
+      return Math.min(99, Math.round(base + (100 - base) * (delta / 100)));
+    }
+
+    function fairSub(x, y) {
+      const base = Math.max(0, Math.min(100, Number(x) || 0));
+      const delta = Math.max(0, Math.min(100, Number(y) || 0));
+      return Math.max(1, Math.round(base - base * (delta / 100)));
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // =========================================================================
+    // 2. CANONICAL STARTER TEMPLATE CATALOG (5 MACRO-TOPOLOGIES)
+    // =========================================================================
+    const TEMPLATE_CATALOG = [
+      {
+        id: 'arm_fingers',
+        name: 'Arm & Fingers Novel',
+        badge: 'Recommended Default',
+        accent: 'sage',
+        mode: 'narrative',
+        subtitle: 'Branch & Bottleneck trunk → divergent finale fingers',
+        desc: 'Early choices shift Fairmath traits and flags, merge at shared pinch points, then split cleanly into distinct final chapters.',
+        cost: 'Moderate (+30%)',
+        stateLoad: 'High (Delayed)',
+        build: () => ({
+          ifid: generateUUID(),
+          title: 'The Glass Meridian',
+          templateType: 'arm_fingers',
+          mode: 'narrative',
+          startNodeId: 'arrival_dock',
+          saliencyStrategy: 'best_least_recent',
+          qualities: [
+            { id: 'finesse', label: 'Finesse', opposedLabel: 'Brutality', type: 'trait_pair', initialValue: 50, min: 0, max: 100, visibleInHud: true },
+            { id: 'trust', label: 'Guild Trust', opposedLabel: '', type: 'world', initialValue: 45, min: 0, max: 100, visibleInHud: true },
+            { id: 'coin', label: 'Silver Marks', opposedLabel: '', type: 'resource', initialValue: 12, min: 0, max: 99, visibleInHud: true },
+            { id: 'has_ledger', label: 'Encrypted Ledger', opposedLabel: '', type: 'flag', initialValue: 0, min: 0, max: 1, visibleInHud: true }
+          ],
+          clocks: [
+            { id: 'suspicion', label: 'Harbor Watch Suspicion', polarity: 'threat', segments: 4, filled: 0, onCompleteNodeId: 'finale_fugitive', tickPerCycle: 0 }
+          ],
+          locations: [
+            { id: 'loc_dock', name: 'Lower Quay', discovered: true, travelCost: 0 },
+            { id: 'loc_customs', name: 'Customs House', discovered: true, travelCost: 0 }
+          ],
+          nodes: [
+            {
+              id: 'arrival_dock', title: 'Rain on the Lower Quay', kind: 'passage', pacing: 'square', locationId: 'loc_dock',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 40, y: 170 },
+              bodyText: 'Salt fog rolls off the canal as your courier skiff bumps the pilings. A Harbor Warden steps from the lantern booth, brass seal gleaming. "Manifest and transit fee, traveler—five marks, or we open every crate."\n\nYou have ${coin} marks in your coat and a forged pass tucked in your sleeve.',
+              choices: [
+                { id: 'c_pay', labelText: 'Pay the five marks calmly and smile.', roleTag: 'accept', showIf: '', selectableIf: 'coin>=5', reusePolicy: 'once', targetNodeId: 'customs_pinch', effects: [{ target: 'coin', op: '-=', val: 5 }, { target: 'trust', op: '%+', val: 20 }, { target: 'finesse', op: '%+', val: 15 }] },
+                { id: 'c_slip', labelText: 'Slip into the rain-slick alley before he calls the guard.', roleTag: 'reject', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'alley_detour', effects: [{ target: 'finesse', op: '%-', val: 15 }, { target: 'clock:suspicion', op: '+=', val: 1 }] },
+                { id: 'c_bluff', labelText: 'Flash the forged Guild seal and ask why he is delaying the Envoy.', roleTag: 'deflect', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'customs_pinch', effects: [{ target: 'finesse', op: '%+', val: 25 }, { target: 'trust', op: '%+', val: 10 }] }
+              ]
+            },
+            {
+              id: 'alley_detour', title: 'The Smuggler’s Cistern', kind: 'passage', pacing: 'knobbly', locationId: 'loc_dock',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 290, y: 40 },
+              bodyText: 'Behind the salt-curing sheds, a courier from your rival syndicate drops a waterproof satchel while fleeing a patrol. Inside sits an encrypted customs ledger stamped with the Harbor Master’s private wax.',
+              choices: [
+                { id: 'c_take_ledger', labelText: 'Pocket the encrypted ledger and cut up to the Customs House.', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'customs_pinch', effects: [{ target: 'has_ledger', op: '=', val: 1 }, { target: 'clock:suspicion', op: '+=', val: 1 }] },
+                { id: 'c_leave_ledger', labelText: 'Leave the bait alone and blend into the market crowd.', roleTag: 'deflect', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'customs_pinch', effects: [{ target: 'finesse', op: '%+', val: 10 }] }
+              ]
+            },
+            {
+              id: 'customs_pinch', title: 'The Pinch Point: Customs Hall', kind: 'passage', pacing: 'rhombus', locationId: 'loc_customs',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 540, y: 170 },
+              bodyText: 'Inside the vaulted Customs Hall, bells chime the final hour before the floodgates seal. @{finesse>=55 The clerks part respectfully as you cross the flagstones|Watchmen eye your muddy boots with open distrust}.\n\n@{has_ledger==1 The stolen ledger feels heavy inside your coat.|You have only your reputation and wits to spend.} The Harbor Master waits on the dais. Everything converges here.',
+              choices: [
+                { id: 'c_end_treaty', labelText: 'Sign the Charter Treaty on Guild authority (Requires Trust ≥ 55).', roleTag: 'accept', showIf: '', selectableIf: 'trust>=55', reusePolicy: 'once', targetNodeId: 'finale_treaty', effects: [] },
+                { id: 'c_end_expose', labelText: 'Slam the Encrypted Ledger onto the dais and expose the cartel.', roleTag: 'trapdoor', showIf: '', selectableIf: 'has_ledger==1', reusePolicy: 'once', targetNodeId: 'finale_expose', effects: [] },
+                { id: 'c_end_run', labelText: 'Overturn the brazier and sprint for the canal barges.', roleTag: 'reject', showIf: '', selectableIf: '', reusePolicy: 'fallback', targetNodeId: 'finale_fugitive', effects: [] }
+              ]
+            },
+            {
+              id: 'finale_treaty', title: 'Finger A: The Quiet Accord', kind: 'ending', pacing: 'square', locationId: 'loc_customs',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 820, y: 40 },
+              bodyText: 'Wax hits parchment. By dawn, your name sits on the Meridian shipping charter, backed by Guild Trust (${trust}) and ${coin} remaining marks. You won the city without firing a single shot.',
+              choices: []
+            },
+            {
+              id: 'finale_expose', title: 'Finger B: The Glass Reckoning', kind: 'ending', pacing: 'square', locationId: 'loc_customs',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 820, y: 175 },
+              bodyText: 'Gasps ripple across the gallery as the ciphers are read aloud. The Harbor Master’s guards lower their halberds. By sunrise, the old syndicate is in irons and the docks belong to the free captains.',
+              choices: []
+            },
+            {
+              id: 'finale_fugitive', title: 'Finger C: Midnight Wake', kind: 'ending', pacing: 'square', locationId: 'loc_dock',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 820, y: 310 },
+              bodyText: 'Alarm bells clang behind you as you cut the mooring rope and drift into the outer fog. You escaped alive with ${coin} marks and a price on your head—the road south is still open.',
+              choices: []
+            }
+          ]
+        })
+      },
+      {
+        id: 'rpg_hub',
+        name: 'Cycle + Clock RPG Hub',
+        badge: 'Citizen Sleeper Style',
+        accent: 'slate',
+        mode: 'rpg_hub',
+        subtitle: 'Spatial hub, action dice, survival decay & segmented clocks',
+        desc: 'Flow Path B: spend condition-scaled action dice on salient location cards to fill Progress Clocks before Threat or Deadline Clocks complete.',
+        cost: 'Modular',
+        stateLoad: 'Extreme (Clocks)',
+        build: () => ({
+          ifid: generateUUID(),
+          title: 'Orbital Yard 9',
+          templateType: 'rpg_hub',
+          mode: 'rpg_hub',
+          startNodeId: 'hub_intro',
+          saliencyStrategy: 'best_least_recent',
+          qualities: [
+            { id: 'condition', label: 'Frame Condition', opposedLabel: '', type: 'resource', initialValue: 80, min: 0, max: 100, visibleInHud: true },
+            { id: 'engineer', label: 'Engineering', opposedLabel: '', type: 'skill', initialValue: 2, min: 0, max: 5, visibleInHud: true },
+            { id: 'stealth', label: 'Interface / Stealth', opposedLabel: '', type: 'skill', initialValue: 1, min: 0, max: 5, visibleInHud: true },
+            { id: 'chits', label: 'Cryo-Chits', opposedLabel: '', type: 'resource', initialValue: 15, min: 0, max: 99, visibleInHud: true }
+          ],
+          clocks: [
+            { id: 'escape_pod', label: 'Rebuild Escape Skiff', polarity: 'progress', segments: 6, filled: 0, onCompleteNodeId: 'ending_escape', tickPerCycle: 0 },
+            { id: 'hunter', label: 'Bounty Hunter Trace', polarity: 'threat', segments: 4, filled: 0, onCompleteNodeId: 'ending_captured', tickPerCycle: 0 },
+            { id: 'orbit_decay', label: 'Station Burn Deadline', polarity: 'deadline', segments: 6, filled: 0, onCompleteNodeId: 'ending_adrift', tickPerCycle: 1 }
+          ],
+          locations: [
+            { id: 'loc_drydock', name: 'Drydock Bay 4', discovered: true, travelCost: 0 },
+            { id: 'loc_market', name: 'Low-G Noodle Ring', discovered: true, travelCost: 0 },
+            { id: 'loc_relay', name: 'Comms Relay Spire', discovered: true, travelCost: 0 }
+          ],
+          nodes: [
+            {
+              id: 'hub_intro', title: 'Cycle 1 Briefing', kind: 'passage', pacing: 'square', locationId: 'loc_drydock',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [],
+              editorPos: { x: 40, y: 160 },
+              bodyText: 'You wake in Drydock Bay 4 with ${condition}% frame integrity. Rebuild the escape skiff before the station burn deadline hits 6 cycles or the corporate trace locks on.',
+              choices: [
+                { id: 'c_enter_hub', labelText: 'Open Station Hub', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_return', effects: [] }
+              ]
+            },
+            {
+              id: 'card_weld_hull', title: 'Weld Thruster Mounts', kind: 'sticky_card', pacing: 'knobbly', locationId: 'loc_drydock',
+              necessaryConds: [], redundancyConds: ['clock:escape_pod>=6'],
+              coverText: 'Spend a die + Engineering to advance the Escape Skiff clock.',
+              onEnterEffects: [], editorPos: { x: 300, y: 40 },
+              bodyText: 'Arc-sparks drift in microgravity as you align the salvaged thruster bell. A clean weld saves two cycles; a slip draws dockyard drones.',
+              choices: [
+                {
+                  id: 'c_weld_go', labelText: 'Commit selected die (+Engineering) to weld the bulkhead.', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky',
+                  challengeSkill: 'engineer', targetNodeId: 'hub_return',
+                  effects: [{ target: 'clock:escape_pod', op: '+=', val: 2 }],
+                  failEffects: [{ target: 'clock:escape_pod', op: '+=', val: 1 }, { target: 'clock:hunter', op: '+=', val: 1 }]
+                },
+                { id: 'c_weld_back', labelText: 'Step back to the Hub.', roleTag: 'deflect', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_return', effects: [] }
+              ]
+            },
+            {
+              id: 'card_noodle_shift', title: 'Work the Broth Counter', kind: 'sticky_card', pacing: 'wheel', locationId: 'loc_market',
+              necessaryConds: [], redundancyConds: [],
+              coverText: 'Safe shift: earn Chits and patch Frame Condition.',
+              onEnterEffects: [], editorPos: { x: 300, y: 180 },
+              bodyText: 'Steam curls under amber strips while dockhands trade rumors over kelp broth. Old Emiko slides you a repair patch and a handful of chits after the rush.',
+              choices: [
+                { id: 'c_shift_work', labelText: 'Spend a die to work the shift (+10 Chits, +20 Condition).', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_return', effects: [{ target: 'chits', op: '+=', val: 10 }, { target: 'condition', op: '+=', val: 20 }] }
+              ]
+            },
+            {
+              id: 'card_spoof_beacon', title: 'Spoof the Trace Beacon', kind: 'card', pacing: 'knobbly', locationId: 'loc_relay',
+              necessaryConds: ['clock:hunter>=1'], redundancyConds: [],
+              coverText: 'One-time stealth hack to scrub corporate trace segments.',
+              onEnterEffects: [], editorPos: { x: 300, y: 320 },
+              bodyText: 'You jack into the frozen dish array. The bounty trace pulses red across the buffer—one clean packet injection could throw them off your scent.',
+              choices: [
+                {
+                  id: 'c_spoof_go', labelText: 'Commit selected die (+Stealth) to scrub the trace.', roleTag: 'deflect', showIf: '', selectableIf: '', reusePolicy: 'once',
+                  challengeSkill: 'stealth', targetNodeId: 'hub_return',
+                  effects: [{ target: 'clock:hunter', op: '-=', val: 2 }],
+                  failEffects: [{ target: 'clock:hunter', op: '+=', val: 1 }]
+                }
+              ]
+            },
+            {
+              id: 'ending_escape', title: 'Escape Burn Complete', kind: 'ending', pacing: 'square', locationId: 'loc_drydock',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 600, y: 40 },
+              bodyText: 'The salvaged torch catches cleanly. Orbital Yard 9 shrinks to a warm amber ember behind your wake—you are free.',
+              choices: []
+            },
+            {
+              id: 'ending_captured', title: 'Trace Locked', kind: 'ending', pacing: 'square', locationId: 'loc_relay',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 600, y: 180 },
+              bodyText: 'Bulkhead locks slam shut around Drydock 4. The corporate recovery team steps through the airlock before your engines ever warm.',
+              choices: []
+            },
+            {
+              id: 'ending_adrift', title: 'Station De-Orbit', kind: 'ending', pacing: 'square', locationId: 'loc_market',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 600, y: 320 },
+              bodyText: 'Cycle 6 expires and the yard thrusters fire for graveyard orbit. You survive inside the shelter pod, watching the stars wheel past.',
+              choices: []
+            }
+          ]
+        })
+      },
+      {
+        id: 'qbn_deck',
+        name: 'QBN Storylet Deck',
+        badge: 'Fallen London Style',
+        accent: 'ochre',
+        mode: 'rpg_hub',
+        subtitle: 'Floating modules unlocked by Necessary & Redundancy gates',
+        desc: 'No fixed trunk: modular storylets appear when qualities match, split into visible Covers (req-) and playable Content.',
+        cost: 'Modular Pool',
+        stateLoad: 'Extreme (QBN)',
+        build: () => ({
+          ifid: generateUUID(),
+          title: 'The Lantern Quarter',
+          templateType: 'qbn_deck',
+          mode: 'rpg_hub',
+          startNodeId: 'qbn_start',
+          saliencyStrategy: 'best_least_recent',
+          qualities: [
+            { id: 'rumors', label: 'Whispered Rumors', opposedLabel: '', type: 'resource', initialValue: 0, min: 0, max: 10, visibleInHud: true },
+            { id: 'courage', label: 'Audacity', opposedLabel: 'Caution', type: 'trait_pair', initialValue: 50, min: 0, max: 100, visibleInHud: true }
+          ],
+          clocks: [
+            { id: 'mystery_arc', label: 'Uncover the Bell-Maker', polarity: 'progress', segments: 4, filled: 0, onCompleteNodeId: 'qbn_finale', tickPerCycle: 0 }
+          ],
+          locations: [
+            { id: 'loc_quarter', name: 'Lantern Quarter', discovered: true, travelCost: 0 }
+          ],
+          nodes: [
+            {
+              id: 'qbn_start', title: 'Dusk in the Quarter', kind: 'passage', pacing: 'square', locationId: 'loc_quarter',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 50, y: 150 },
+              bodyText: 'Gaslamps flicker to life across the cobbled lanes. Draw from unlocked storylets in the Hub to gather rumors and advance the Bell-Maker clock.',
+              choices: [{ id: 'c_qbn_go', labelText: 'Step into the streets', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_return', effects: [] }]
+            },
+            {
+              id: 'card_tea', title: 'The Watchmaker’s Tea Stall', kind: 'sticky_card', pacing: 'wheel', locationId: 'loc_quarter',
+              necessaryConds: [], redundancyConds: ['rumors>=4'],
+              coverText: 'Listen to couriers trade gossip over ginger tea.',
+              onEnterEffects: [], editorPos: { x: 320, y: 60 },
+              bodyText: 'A courier mutters about brass bells cast without clappers. You currently hold ${rumors} rumors.',
+              choices: [
+                { id: 'c_tea_listen', labelText: 'Buy a cup and take notes (+2 Rumors, +1 Clock).', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_return', effects: [{ target: 'rumors', op: '+=', val: 2 }, { target: 'clock:mystery_arc', op: '+=', val: 1 }] }
+              ]
+            },
+            {
+              id: 'card_bell', title: 'The Locked Foundry Door', kind: 'card', pacing: 'knobbly', locationId: 'loc_quarter',
+              necessaryConds: ['rumors>=2'], redundancyConds: [],
+              coverText: 'Unlocked at Rumors ≥ 2: slip past the foundry shutters.',
+              onEnterEffects: [], editorPos: { x: 320, y: 230 },
+              bodyText: 'Your rumors led straight to the shuttered foundry. Inside, half-cast bells hum with a low resonant chord.',
+              choices: [
+                { id: 'c_bell_enter', labelText: 'Climb the transom and inspect the molds (+2 Clock, +20 Audacity).', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'hub_return', effects: [{ target: 'clock:mystery_arc', op: '+=', val: 2 }, { target: 'courage', op: '%+', val: 20 }] }
+              ]
+            },
+            {
+              id: 'qbn_finale', title: 'The Silent Chime', kind: 'ending', pacing: 'square', locationId: 'loc_quarter',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 600, y: 150 },
+              bodyText: 'You confront the Bell-Maker beneath the clocktower with ${rumors} verified leads. @{courage>=60 Your audacity forces an immediate confession.|Your careful questioning unravels the alibi piece by piece.}',
+              choices: []
+            }
+          ]
+        })
+      },
+      {
+        id: 'spoke_hub',
+        name: 'Spoke & Hub Mystery',
+        badge: 'Permutation Crusher',
+        accent: 'sage',
+        mode: 'narrative',
+        subtitle: 'Re-enterable hub crushing 3! = 6 branches into 4 nodes',
+        desc: 'Gather Means, Motive, and Opportunity in any order using Disable Reuse choices, then unlock the final accusation scene.',
+        cost: 'Low (Linear)',
+        stateLoad: 'Moderate (Flags)',
+        build: () => ({
+          ifid: generateUUID(),
+          title: 'The Salt Ledger Murder',
+          templateType: 'spoke_hub',
+          mode: 'narrative',
+          startNodeId: 'hub_hall',
+          saliencyStrategy: 'best_least_recent',
+          qualities: [
+            { id: 'clue_means', label: 'Clue: Means', opposedLabel: '', type: 'flag', initialValue: 0, min: 0, max: 1, visibleInHud: true },
+            { id: 'clue_motive', label: 'Clue: Motive', opposedLabel: '', type: 'flag', initialValue: 0, min: 0, max: 1, visibleInHud: true },
+            { id: 'clue_opp', label: 'Clue: Opportunity', opposedLabel: '', type: 'flag', initialValue: 0, min: 0, max: 1, visibleInHud: true }
+          ],
+          clocks: [],
+          locations: [{ id: 'loc_manor', name: 'Counting House', discovered: true, travelCost: 0 }],
+          nodes: [
+            {
+              id: 'hub_hall', title: 'The Counting House Parlor', kind: 'passage', pacing: 'knobbly', locationId: 'loc_manor',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 60, y: 170 },
+              bodyText: '{The hearth crackles in the locked parlor where the Factor was found.|You return to the center of the parlor, weighing what you have uncovered.|The clock ticks louder as the final piece falls into place.} Investigate all three leads in any order.',
+              choices: [
+                { id: 'c_go_means', labelText: 'Inspect the spilled inkwell and blade (Means)', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'disable_reuse', targetNodeId: 'lead_means', effects: [] },
+                { id: 'c_go_motive', labelText: 'Read the burned debt slips (Motive)', roleTag: 'deflect', showIf: '', selectableIf: '', reusePolicy: 'disable_reuse', targetNodeId: 'lead_motive', effects: [] },
+                { id: 'c_go_opp', labelText: 'Question the night watchman at the gate (Opportunity)', roleTag: 'reject', showIf: '', selectableIf: '', reusePolicy: 'disable_reuse', targetNodeId: 'lead_opp', effects: [] },
+                { id: 'c_accuse', labelText: 'Name the culprit before the council (Requires all 3 clues)', roleTag: 'trapdoor', showIf: '', selectableIf: 'clue_means==1 && clue_motive==1 && clue_opp==1', reusePolicy: 'once', targetNodeId: 'mystery_solved', effects: [] }
+              ]
+            },
+            {
+              id: 'lead_means', title: 'Lead 1: The Glass Dagger', kind: 'passage', pacing: 'square', locationId: 'loc_manor',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [{ target: 'clue_means', op: '=', val: 1 }], editorPos: { x: 350, y: 40 },
+              bodyText: 'A splinter of blown laboratory glass sits beneath the blotter—only the Apothecary’s assistant carries surgical glass.',
+              choices: [{ id: 'c_back_1', labelText: 'Return to the Parlor', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_hall', effects: [] }]
+            },
+            {
+              id: 'lead_motive', title: 'Lead 2: The Forged Promissory', kind: 'passage', pacing: 'square', locationId: 'loc_manor',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [{ target: 'clue_motive', op: '=', val: 1 }], editorPos: { x: 350, y: 170 },
+              bodyText: 'Half-charred ledger pages show the Factor was set to foreclose on the Apothecary’s wharf tomorrow morning.',
+              choices: [{ id: 'c_back_2', labelText: 'Return to the Parlor', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_hall', effects: [] }]
+            },
+            {
+              id: 'lead_opp', title: 'Lead 3: The Unlatched Coal Chute', kind: 'passage', pacing: 'square', locationId: 'loc_manor',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [{ target: 'clue_opp', op: '=', val: 1 }], editorPos: { x: 350, y: 300 },
+              bodyText: 'The watchman swears nobody passed the front door—but muddy bootprints lead straight out of the cellar coal chute.',
+              choices: [{ id: 'c_back_3', labelText: 'Return to the Parlor', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'sticky', targetNodeId: 'hub_hall', effects: [] }]
+            },
+            {
+              id: 'mystery_solved', title: 'Case Closed', kind: 'ending', pacing: 'square', locationId: 'loc_manor',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 640, y: 170 },
+              bodyText: 'With means, motive, and opportunity laid out on the table, the Apothecary’s alibi collapses in seconds. The council seals the warrant.',
+              choices: []
+            }
+          ]
+        })
+      },
+      {
+        id: 'time_cave',
+        name: 'Time Cave Micro-CYOA',
+        badge: 'Classic 1979 Bantam',
+        accent: 'terra',
+        mode: 'narrative',
+        subtitle: 'Pure unmerged tree capped at 2–3 choice depth',
+        desc: 'Maximum surreal velocity and wildly divergent endings—kept strictly short so exponential branching stays fun instead of ruinous.',
+        cost: 'Exponential (Cap Depth)',
+        stateLoad: 'None / Minimal',
+        build: () => ({
+          ifid: generateUUID(),
+          title: 'The Amber Stair',
+          templateType: 'time_cave',
+          mode: 'narrative',
+          startNodeId: 'tc_start',
+          saliencyStrategy: 'best_least_recent',
+          qualities: [],
+          clocks: [],
+          locations: [{ id: 'loc_cave', name: 'The Rift', discovered: true, travelCost: 0 }],
+          nodes: [
+            {
+              id: 'tc_start', title: 'Two Doors in the Chalk', kind: 'passage', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 40, y: 185 },
+              bodyText: 'Halfway down the chalk quarry, the wall splits into a bronze archway humming with warm air and a narrow ice-rimmed fissure.',
+              choices: [
+                { id: 'c_tc_l', labelText: 'Step through the humming bronze archway.', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'tc_left', effects: [] },
+                { id: 'c_tc_r', labelText: 'Squeeze into the ice-rimmed fissure.', roleTag: 'reject', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'tc_right', effects: [] }
+              ]
+            },
+            {
+              id: 'tc_left', title: 'The Clockwork Orchard', kind: 'passage', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 300, y: 80 },
+              bodyText: 'Brass trees tick softly beneath a copper sky. A mechanical crow offers you a silver key—while a sun-dial staircase spirals upward.',
+              choices: [
+                { id: 'c_tc_e1', labelText: 'Take the silver key from the crow.', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'tc_end1', effects: [] },
+                { id: 'c_tc_e2', labelText: 'Climb the sun-dial staircase.', roleTag: 'deflect', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'tc_end2', effects: [] }
+              ]
+            },
+            {
+              id: 'tc_right', title: 'The Submerged Observatory', kind: 'passage', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 300, y: 290 },
+              bodyText: 'A glass dome holds back an ancient inland sea. On the desk sits a brass astrolabe; beside it, a diving bell hangs ready.',
+              choices: [
+                { id: 'c_tc_e3', labelText: 'Turn the rings of the brass astrolabe.', roleTag: 'accept', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'tc_end3', effects: [] },
+                { id: 'c_tc_e4', labelText: 'Climb into the diving bell and pull the lever.', roleTag: 'reject', showIf: '', selectableIf: '', reusePolicy: 'once', targetNodeId: 'tc_end4', effects: [] }
+              ]
+            },
+            {
+              id: 'tc_end1', title: 'Ending 1: Keeper of Hours', kind: 'ending', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 580, y: 20 },
+              bodyText: 'The key winds the orchard’s heart. You wake back in the quarry with a pocket watch that runs backward whenever danger approaches.',
+              choices: []
+            },
+            {
+              id: 'tc_end2', title: 'Ending 2: Above the Copper Clouds', kind: 'ending', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 580, y: 140 },
+              bodyText: 'The stair opens onto an airship dock in the year 2409. The captain tosses you a flight coat and asks if you can read a sextant.',
+              choices: []
+            },
+            {
+              id: 'tc_end3', title: 'Ending 3: Chart of Lost Stars', kind: 'ending', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 580, y: 260 },
+              bodyText: 'Constellations rearrange across the dome glass, mapping a forgotten trade route across your own continent.',
+              choices: []
+            },
+            {
+              id: 'tc_end4', title: 'Ending 4: The Deep Citadel', kind: 'ending', pacing: 'square', locationId: 'loc_cave',
+              necessaryConds: [], redundancyConds: [], coverText: '', onEnterEffects: [], editorPos: { x: 580, y: 380 },
+              bodyText: 'The bell descends into bioluminescent canyons where a sunken library glows intact beneath a mile of quiet water.',
+              choices: []
+            }
+          ]
+        })
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & BLANK BLUEPRINT GENERATOR
+    // =========================================================================
+    const NODE_ROLE_HINTS = {
+      // Arm & Fingers
+      arrival_dock: 'Opening Hook (100–200w): Drop the reader into an immediate choice with 3 distinct approaches (Accept, Reject, Deflect) that shift your starting traits or resources.',
+      alley_detour: 'Optional Detour / Risk Scene: A short side-branch triggered by a bold choice. Reward the player with a flag or item before merging back to the Pinch Point.',
+      customs_pinch: 'Shared Pinch Point (Bottleneck): Earlier branches merge here. Acknowledge earlier stats/flags inline with @{stat>=55 A|B}, then split into your divergent Finale Fingers.',
+      finale_treaty: 'Finale Finger A (High Trust / Diplomatic): A distinct climax unlocked when the player builds relationship or world alignment.',
+      finale_expose: 'Finale Finger B (Secret / Key Item): A distinct climax unlocked by discovering a flag, clue, or hidden item earlier.',
+      finale_fugitive: 'Finale Finger C (Fallback / Escape): Always-accessible climax so the player can never soft-lock, even if other stats are low.',
+      // RPG Hub
+      hub_intro: 'Cycle Briefing: Explain the player’s starting situation, their primary Progress Clock goal, and the Threat/Deadline Clocks ticking against them.',
+      card_weld_hull: 'Repeatable Progress Action (Sticky Card): Lets the player spend an action die + Skill to fill the main Progress Clock, with a Fail-Forward cost on low rolls.',
+      card_noodle_shift: 'Recovery / Resource Wheel (Sticky Card): Safe repeatable scene to earn currency and restore Condition between risky runs.',
+      card_spoof_beacon: 'One-Time Threat Counter (Card): Single-use risky storylet that pushes back a Threat Clock when it succeeds.',
+      ending_escape: 'Victory Ending: Automatically fires when the Progress Clock fills completely.',
+      ending_captured: 'Threat Ending: Automatically fires if the Threat Clock fills before the player finishes.',
+      ending_adrift: 'Deadline Ending: Automatically fires if the Cycle Deadline runs out.',
+      // QBN Deck
+      qbn_start: 'Deck Entry: Introduce the setting and tell the player what qualities unlock deeper storylets.',
+      card_tea: 'Entry-Level Storylet (Sticky Card): No prerequisites, but hides itself via Redundancy Condition once the player outgrows it.',
+      card_bell: 'Mid-Tier Gated Storylet (Card): Stays hidden until Necessary Conditions pass (e.g. rumors>=2), then pays off with bigger shifts.',
+      qbn_finale: 'Arc Climax: Fires when the Progress Clock fills, reading accumulated qualities to flavor the ending.',
+      // Spoke & Hub
+      hub_hall: 'Re-enterable Investigation Hub: Lists all leads using Disable Reuse so players explore in any order, plus a final confrontation gated on collecting all clues.',
+      lead_means: 'Spoke Lead 1: Grants Clue Flag 1 on entry, then loops straight back to the Hub.',
+      lead_motive: 'Spoke Lead 2: Grants Clue Flag 2 on entry, then loops straight back to the Hub.',
+      lead_opp: 'Spoke Lead 3: Grants Clue Flag 3 on entry, then loops straight back to the Hub.',
+      mystery_solved: 'Resolution Ending: Unlocked once all 3 clue flags equal 1.',
+      // Time Cave
+      tc_start: 'Root Fork (Depth 1): A sharp, surreal binary choice with immediate divergence.',
+      tc_left: 'Branch A (Depth 2): Escalate the left path into two completely separate endings.',
+      tc_right: 'Branch B (Depth 2): Escalate the right path into two completely separate endings.',
+      tc_end1: 'Terminal Ending 1: Short, punchy payoff for Left → Option 1.',
+      tc_end2: 'Terminal Ending 2: Short, punchy payoff for Left → Option 2.',
+      tc_end3: 'Terminal Ending 3: Short, punchy payoff for Right → Option 1.',
+      tc_end4: 'Terminal Ending 4: Short, punchy payoff for Right → Option 2.'
+    };
+
+    const CHOICE_ROLE_HINTS = {
+      accept: 'Accept — cooperate, engage, or take the direct route',
+      reject: 'Reject — challenge, refuse, or force a risky detour',
+      deflect: 'Deflect — evade, bargain, or use a clever workaround',
+      trapdoor: 'Trapdoor — escape a loop or trigger an immediate climax'
+    };
+
+    /**
+     * Converts any starter template into a clean, empty-ready Blueprint
+     * so the author never has to delete fake lore—each node explains its role instead.
+     */
+    function buildBlankBlueprint(tpl) {
+      const example = tpl.build();
+      example.title = `Untitled ${tpl.name}`;
+      example.isBlueprint = true;
+      example.nodes = example.nodes.map(n => ({
+        ...n,
+        guideHint: NODE_ROLE_HINTS[n.id] || 'Scene Beat: Write 100–200 words leading directly into a meaningful decision.',
+        exampleBody: n.bodyText,
+        exampleCover: n.coverText,
+        bodyText: '',
+        coverText: '',
+        choices: (n.choices || []).map(ch => ({
+          ...ch,
+          exampleLabel: ch.labelText,
+          labelText: ''
+        }))
+      }));
+      return example;
+    }
+
+    function buildExampleProject(tpl) {
+      const example = tpl.build();
+      example.isBlueprint = false;
+      example.nodes = example.nodes.map(n => ({
+        ...n,
+        guideHint: NODE_ROLE_HINTS[n.id] || 'Scene Beat: Write 100–200 words leading directly into a meaningful decision.'
+      }));
+      return example;
+    }
+
+    let appState = {
+      theme: 'light',
+      showGuides: true,
+      activeTab: 'author',
+      project: buildBlankBlueprint(TEMPLATE_CATALOG[0]),
+      selectedNodeId: 'arrival_dock',
+      lastExportFilename: 'strata_export.txt',
+      lastExportContent: ''
+    };
+
+    // =========================================================================
+    // 4. LAYER 1 & 2: HEADLESS NARRATIVE ENGINE + TEXT ENGINE
+    // =========================================================================
+    function evalConditionString(expr, vars, clocks) {
+      if (!expr || !expr.trim()) return true;
+      const parts = expr.split('&&').map(s => s.trim()).filter(Boolean);
+      for (const part of parts) {
+        const m = part.match(/^([a-zA-Z0-9_:]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+)$/);
+        if (!m) continue;
+        const [, rawKey, op, rawVal] = m;
+        const targetVal = Number(rawVal);
+        let curVal = 0;
+        if (rawKey.startsWith('clock:')) {
+          const cid = rawKey.slice(6);
+          curVal = clocks[cid] ?? 0;
+        } else {
+          curVal = Number(vars[rawKey] ?? 0);
+        }
+        if (op === '>=' && !(curVal >= targetVal)) return false;
+        if (op === '<=' && !(curVal <= targetVal)) return false;
+        if (op === '==' && !(curVal === targetVal)) return false;
+        if (op === '!=' && !(curVal !== targetVal)) return false;
+        if (op === '>' && !(curVal > targetVal)) return false;
+        if (op === '<' && !(curVal < targetVal)) return false;
+      }
+      return true;
+    }
+
+    /**
+     * Layer 2: Text Engine
+     * Resolves ${var}, ChoiceScript-style @{cond A|B}, and ink-style {a|b|c} cycling alternatives.
+     */
+    function renderProseText(raw, vars, clocks, readCount = 1) {
+      if (!raw) return '';
+      let out = String(raw);
+
+      // 1. Multireplace @{condition TrueText|FalseText}
+      out = out.replace(/@\{([^|}]+?)\s+([^|}]+)\|([^}]+)\}/g, (_, cond, tText, fText) => {
+        return evalConditionString(cond.trim(), vars, clocks) ? tText : fText;
+      });
+
+      // 2. Variable interpolation ${var}
+      out = out.replace(/\$\{([a-zA-Z0-9_:]+)\}/g, (_, key) => {
+        if (key.startsWith('clock:')) return String(clocks[key.slice(6)] ?? 0);
+        return String(vars[key] ?? 0);
+      });
+
+      // 3. Cycling alternatives {first|second|third}
+      out = out.replace(/\{([^{}|]+\|[^{}]+)\}/g, (_, inner) => {
+        const opts = inner.split('|');
+        const idx = Math.max(0, (readCount - 1)) % opts.length;
+        return opts[idx];
+      });
+
+      return out;
+    }
+
+    function applyEffects(effects, vars, clocks, recencyBuffer, project) {
+      if (!Array.isArray(effects)) return;
+      for (const eff of effects) {
+        if (!eff || !eff.target) continue;
+        const val = Number(eff.val) || 0;
+        if (eff.target.startsWith('clock:')) {
+          const cid = eff.target.slice(6);
+          const def = project.clocks.find(c => c.id === cid);
+          const maxSeg = def ? def.segments : 10;
+          const cur = clocks[cid] ?? 0;
+          if (eff.op === '+=') clocks[cid] = Math.min(maxSeg, cur + val);
+          else if (eff.op === '-=') clocks[cid] = Math.max(0, cur - val);
+          else if (eff.op === '=') clocks[cid] = Math.max(0, Math.min(maxSeg, val));
+          pushRecency(recencyBuffer, eff.target);
+        } else {
+          const def = project.qualities.find(q => q.id === eff.target);
+          const minV = def ? def.min : 0;
+          const maxV = def ? def.max : 100;
+          const cur = Number(vars[eff.target] ?? (def ? def.initialValue : 0));
+          if (eff.op === '%+') vars[eff.target] = fairAdd(cur, val);
+          else if (eff.op === '%-') vars[eff.target] = fairSub(cur, val);
+          else if (eff.op === '+=') vars[eff.target] = Math.min(maxV, cur + val);
+          else if (eff.op === '-=') vars[eff.target] = Math.max(minV, cur - val);
+          else if (eff.op === '=') vars[eff.target] = Math.max(minV, Math.min(maxV, val));
+          pushRecency(recencyBuffer, eff.target);
+        }
+      }
+    }
+
+    function pushRecency(buf, key) {
+      const idx = buf.indexOf(key);
+      if (idx !== -1) buf.splice(idx, 1);
+      buf.unshift(key);
+      if (buf.length > 10) buf.length = 10;
+    }
+
+    /**
+     * Layer 1: Headless Narrative Engine Runtime
+     */
+    let runtime = null;
+
+    function createRuntime(project, uiShellOverride = null) {
+      const vars = {};
+      project.qualities.forEach(q => { vars[q.id] = q.initialValue; });
+      const clocks = {};
+      project.clocks.forEach(c => { clocks[c.id] = c.filled || 0; });
+
+      const r = {
+        uiShell: uiShellOverride || (project.mode === 'rpg_hub' ? 'rpg_hub' : 'book'),
+        currentNodeId: project.startNodeId,
+        inHub: project.mode === 'rpg_hub',
+        cycleCount: 1,
+        turnCount: 0,
+        dicePool: [],
+        selectedDieIdx: null,
+        vars,
+        clocks,
+        readCounts: {},
+        recencyBuffer: [],
+        usedChoiceIds: [],
+        lastLog: '',
+        history: []
+      };
+      rollCycleDice(r);
+      if (!r.inHub) enterRuntimeNode(r, project, project.startNodeId, false);
+      return r;
+    }
+
+    function rollCycleDice(r) {
+      const cond = r.vars.condition !== undefined ? r.vars.condition : 100;
+      const count = Math.max(2, Math.min(5, Math.ceil(cond / 20)));
+      r.dicePool = Array.from({ length: count }, () => Math.floor(Math.random() * 6) + 1);
+      r.selectedDieIdx = r.dicePool.length > 0 ? 0 : null;
+    }
+
+    function snapshotRuntime(r) {
+      return JSON.parse(JSON.stringify({
+        currentNodeId: r.currentNodeId,
+        inHub: r.inHub,
+        cycleCount: r.cycleCount,
+        turnCount: r.turnCount,
+        dicePool: r.dicePool,
+        selectedDieIdx: r.selectedDieIdx,
+        vars: r.vars,
+        clocks: r.clocks,
+        readCounts: r.readCounts,
+        recencyBuffer: r.recencyBuffer,
+        usedChoiceIds: r.usedChoiceIds,
+        lastLog: r.lastLog
+      }));
+    }
+
+    function enterRuntimeNode(r, project, nodeId, pushHistory = true) {
+      if (pushHistory) r.history.push(snapshotRuntime(r));
+      r.currentNodeId = nodeId;
+      r.inHub = false;
+      r.readCounts[nodeId] = (r.readCounts[nodeId] || 0) + 1;
+      const node = project.nodes.find(n => n.id === nodeId);
+      if (node && node.onEnterEffects && node.onEnterEffects.length) {
+        applyEffects(node.onEnterEffects, r.vars, r.clocks, r.recencyBuffer, project);
+      }
+    }
+
+    function checkClockTriggers(r, project) {
+      for (const c of project.clocks) {
+        if ((r.clocks[c.id] || 0) >= c.segments && c.onCompleteNodeId) {
+          const target = project.nodes.find(n => n.id === c.onCompleteNodeId);
+          if (target) {
+            r.lastLog = `Clock "${c.label}" completed → routed to ${target.title}`;
+            enterRuntimeNode(r, project, target.id, false);
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function advanceRpgCycle(r, project) {
+      r.history.push(snapshotRuntime(r));
+      r.cycleCount++;
+      r.turnCount++;
+      if (r.vars.condition !== undefined) {
+        r.vars.condition = Math.max(0, r.vars.condition - 10);
+      }
+      project.clocks.forEach(c => {
+        if (c.tickPerCycle > 0) {
+          r.clocks[c.id] = Math.min(c.segments, (r.clocks[c.id] || 0) + c.tickPerCycle);
+        }
+      });
+      rollCycleDice(r);
+      r.lastLog = `Cycle ${r.cycleCount} started. Rolled ${r.dicePool.length} action dice.`;
+      checkClockTriggers(r, project);
+    }
+
+    function chooseRuntimeEdge(r, project, choice) {
+      r.history.push(snapshotRuntime(r));
+      r.turnCount++;
+
+      if (choice.reusePolicy === 'once' || choice.reusePolicy === 'disable_reuse' || choice.reusePolicy === 'hide_reuse') {
+        if (!r.usedChoiceIds.includes(choice.id)) r.usedChoiceIds.push(choice.id);
+      }
+
+      // RPG Dice / Fail-Forward Risk Check if challengeSkill is present
+      if (choice.challengeSkill) {
+        let dieVal = 4;
+        if (r.uiShell === 'rpg_hub' && r.dicePool.length > 0) {
+          const idx = r.selectedDieIdx !== null && r.selectedDieIdx < r.dicePool.length ? r.selectedDieIdx : 0;
+          dieVal = r.dicePool.splice(idx, 1)[0];
+          r.selectedDieIdx = r.dicePool.length > 0 ? 0 : null;
+        } else {
+          dieVal = Math.floor(Math.random() * 6) + 1;
+        }
+        const skillVal = Number(r.vars[choice.challengeSkill] ?? 0);
+        const total = dieVal + skillVal;
+        if (total >= 6) {
+          r.lastLog = `Clean Success! (Die ${dieVal} + ${choice.challengeSkill} ${skillVal} = ${total})`;
+          applyEffects(choice.effects, r.vars, r.clocks, r.recencyBuffer, project);
+        } else {
+          r.lastLog = `Fail-Forward / Cost! (Die ${dieVal} + ${choice.challengeSkill} ${skillVal} = ${total})`;
+          applyEffects(choice.failEffects && choice.failEffects.length ? choice.failEffects : choice.effects, r.vars, r.clocks, r.recencyBuffer, project);
+        }
+      } else {
+        if (r.uiShell === 'rpg_hub' && r.dicePool.length > 0 && choice.targetNodeId === 'hub_return') {
+          const idx = r.selectedDieIdx !== null && r.selectedDieIdx < r.dicePool.length ? r.selectedDieIdx : 0;
+          r.dicePool.splice(idx, 1);
+          r.selectedDieIdx = r.dicePool.length > 0 ? 0 : null;
+        }
+        r.lastLog = `Chose: ${choice.labelText}`;
+        applyEffects(choice.effects, r.vars, r.clocks, r.recencyBuffer, project);
+      }
+
+      if (checkClockTriggers(r, project)) return;
+
+      if (choice.targetNodeId === 'hub_return') {
+        r.inHub = true;
+        return;
+      }
+
+      const nextNode = project.nodes.find(n => n.id === choice.targetNodeId);
+      if (nextNode) {
+        enterRuntimeNode(r, project, nextNode.id, false);
+      } else {
+        r.inHub = true;
+      }
+    }
+
+    /**
+     * Yarn Spinner / Heaven's Vault Saliency Query:
+     * Filters storylets by Necessary + zero Redundancy conditions, then ranks by
+     * condition complexity + recencyBuffer match - readCount.
+     */
+    function getSalientStorylets(r, project) {
+      const candidates = project.nodes.filter(n => n.kind === 'card' || n.kind === 'sticky_card');
+      const eligible = candidates.filter(n => {
+        if (n.kind === 'card' && (r.readCounts[n.id] || 0) > 0) return false;
+        const necPass = (n.necessaryConds || []).every(c => evalConditionString(c, r.vars, r.clocks));
+        const redFail = (n.redundancyConds || []).some(c => evalConditionString(c, r.vars, r.clocks));
+        return necPass && !redFail;
+      });
+
+      return eligible
+        .map(n => {
+          const complexity = (n.necessaryConds || []).length * 3;
+          const seenPenalty = (r.readCounts[n.id] || 0) * 2;
+          const recencyBoost = (n.necessaryConds || []).some(c => r.recencyBuffer.some(rk => c.includes(rk))) ? 2 : 0;
+          return { node: n, score: complexity + recencyBoost - seenPenalty };
+        })
+        .sort((a, b) => b.score - a.score);
+    }
+
+    // =========================================================================
+    // 5. TAB SWITCHING & HEADER SYNC
+    // =========================================================================
+    function setActiveTab(tab) {
+      appState.activeTab = tab;
+      document.querySelectorAll('.view-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('flex');
+      });
+      const activePanel = el(`view-${tab}`);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('flex');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isMe = btn.dataset.tab === tab;
+        btn.className = `tab-btn flat-btn px-3 py-1.5 text-xs font-semibold ${isMe ? 'bg-charcoal' : 'text-sub hover:text-main'}`;
+      });
+
+      if (tab === 'templates') renderTemplates();
+      if (tab === 'author') { renderGraph(); renderNodeEditor(); }
+      if (tab === 'systems') renderSystems();
+      if (tab === 'playtest') {
+        if (!runtime) runtime = createRuntime(appState.project);
+        renderRuntimeUI();
+      }
+    }
+
+    function syncHeader() {
+      el('projectTitleInput').value = appState.project.title;
+      const tpl = TEMPLATE_CATALOG.find(t => t.id === appState.project.templateType);
+      el('headerTemplateBadge').textContent = tpl ? tpl.name : 'Custom CYOA';
+    }
+
+    // =========================================================================
+    // 6. VIEW 1: TEMPLATES WIZARD RENDERER
+    // =========================================================================
+    function renderTemplates() {
+      const grid = el('templateCardsGrid');
+      grid.innerHTML = '';
+      TEMPLATE_CATALOG.forEach(tpl => {
+        const isCurrent = appState.project.templateType === tpl.id;
+        const card = document.createElement('div');
+        card.className = `surface-card border ${isCurrent ? 'border-2 border-charcoal' : 'border-subtle'} rounded-2xl p-5 flex flex-col justify-between gap-4`;
+        card.innerHTML = `
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-${tpl.accent} font-mono-ui text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">${tpl.badge}</span>
+              <span class="font-mono-ui text-[10px] text-sub uppercase">${tpl.mode === 'rpg_hub' ? 'Flow B: RPG Hub' : 'Flow A: Narrative'}</span>
+            </div>
+            <h3 class="text-base font-bold mt-1">${escapeHtml(tpl.name)}</h3>
+            <div class="text-xs font-medium text-sub">${escapeHtml(tpl.subtitle)}</div>
+            <p class="text-xs text-sub leading-relaxed mt-1">${escapeHtml(tpl.desc)}</p>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-2 border-t border-subtle">
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-ui">
+              <div><span class="text-faint block">Cost</span><span class="text-main">${escapeHtml(tpl.cost)}</span></div>
+              <div><span class="text-faint block">State</span><span class="text-main">${escapeHtml(tpl.stateLoad)}</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-load-blueprint="${tpl.id}" class="flat-btn bg-charcoal py-2 px-2.5 text-xs font-semibold">
+                Start Blank Blueprint
+              </button>
+              <button data-load-example="${tpl.id}" class="flat-btn surface-2 py-2 px-2.5 text-xs font-semibold text-main">
+                Playable Example
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('[data-load-blueprint]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = TEMPLATE_CATALOG.find(t => t.id === btn.dataset.loadBlueprint);
+          if (!tpl) return;
+          appState.project = buildBlankBlueprint(tpl);
+          appState.selectedNodeId = appState.project.startNodeId;
+          runtime = createRuntime(appState.project);
+          syncHeader();
+          showToast(`Opened blank ${tpl.name} blueprint`);
+          setActiveTab('author');
+        });
+      });
+
+      grid.querySelectorAll('[data-load-example]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = TEMPLATE_CATALOG.find(t => t.id === btn.dataset.loadExample);
+          if (!tpl) return;
+          appState.project = buildExampleProject(tpl);
+          appState.selectedNodeId = appState.project.startNodeId;
+          runtime = createRuntime(appState.project);
+          syncHeader();
+          showToast(`Loaded playable example: "${appState.project.title}"`);
+          setActiveTab('author');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: DUAL MACRO-GRAPH CANVAS + NODE/PROSE FORM EDITOR
+    // =========================================================================
+    const KIND_COLORS = {
+      passage: 'bg-sage',
+      card: 'bg-slate',
+      sticky_card: 'bg-ochre',
+      ending: 'bg-terra'
+    };
+
+    const PACING_BADGES = {
+      square: '■ Square',
+      knobbly: '❖ Knobbly',
+      wheel: '◎ Wheel',
+      rhombus: '◆ Rhombus'
+    };
+
+    let dragState = null;
+    let panState = null;
+    let pinchState = null;
+    let connectState = null;   // { mode: 'drag'|'tap', sourceId, curX, curY, hoverTargetId }
+    let linkModeActive = false;
+    let selectedEdge = null;   // { sourceId, choiceId }
+    let graphView = { x: 0, y: 0, zoom: 1 };
+
+    function clientToStage(clientX, clientY) {
+      const vp = el('graphViewport');
+      const rect = vp.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - graphView.x) / graphView.zoom,
+        y: (clientY - rect.top - graphView.y) / graphView.zoom
+      };
+    }
+
+    function findNodeIdAtPoint(clientX, clientY, excludeId = null) {
+      const els = document.querySelectorAll('#graphNodesLayer .graph-node');
+      for (const nodeEl of els) {
+        const id = nodeEl.dataset.nodeId;
+        if (id === excludeId) continue;
+        const r = nodeEl.getBoundingClientRect();
+        if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+          return id;
+        }
+      }
+      return null;
+    }
+
+    function connectNodes(sourceId, targetId) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+      const proj = appState.project;
+      const src = proj.nodes.find(n => n.id === sourceId);
+      const dst = proj.nodes.find(n => n.id === targetId);
+      if (!src || !dst) return;
+      if (src.kind === 'ending') {
+        showToast('Ending nodes cannot have outgoing links (change Kind to Passage first)');
+        return;
+      }
+      src.choices = src.choices || [];
+      src.choices.push({
+        id: 'c_' + Math.random().toString(36).slice(2, 7),
+        labelText: proj.isBlueprint ? '' : `Go to ${dst.title}`,
+        roleTag: 'accept',
+        showIf: '',
+        selectableIf: '',
+        reusePolicy: 'once',
+        targetNodeId: dst.id,
+        effects: []
+      });
+      appState.selectedNodeId = src.id;
+      selectedEdge = null;
+      renderGraph();
+      renderNodeEditor();
+      showToast(`Connected ${src.id} → ${dst.id}`);
+    }
+
+    function disconnectSelectedEdge() {
+      if (!selectedEdge) return;
+      const proj = appState.project;
+      const src = proj.nodes.find(n => n.id === selectedEdge.sourceId);
+      if (src && Array.isArray(src.choices)) {
+        const idx = src.choices.findIndex(c => c.id === selectedEdge.choiceId);
+        if (idx !== -1) {
+          const ch = src.choices[idx];
+          const isEmpty = !String(ch.labelText || '').trim() && (!ch.effects || ch.effects.length === 0);
+          if (isEmpty) {
+            src.choices.splice(idx, 1);
+          } else {
+            ch.targetNodeId = '';
+          }
+          showToast(`Disconnected edge from ${src.id}`);
+        }
+      }
+      selectedEdge = null;
+      renderGraph();
+      renderNodeEditor();
+    }
+
+    function updateGraphActionBanner() {
+      const banner = el('graphActionBanner');
+      const txt = el('graphActionText');
+      const btns = el('graphActionButtons');
+      const linkBtn = el('linkModeBtn');
+      if (!banner || !txt || !btns) return;
+
+      if (linkBtn) {
+        linkBtn.className = `flat-btn ${linkModeActive || connectState ? 'bg-sage' : 'surface-2 text-main'} px-3 py-1.5 text-xs font-semibold`;
+        linkBtn.textContent = linkModeActive || connectState ? '⇄ Linking…' : '⇄ Link Nodes';
+      }
+
+      if (connectState) {
+        banner.classList.remove('hidden');
+        txt.innerHTML = `Linking from <strong class="font-mono-ui">${escapeHtml(connectState.sourceId)}</strong> — tap or drop onto a destination node.`;
+        btns.innerHTML = `<button id="cancelLinkBtn" type="button" class="flat-btn surface-2 px-2.5 py-1 text-[11px] font-semibold text-main">Cancel</button>`;
+        el('cancelLinkBtn').addEventListener('click', () => {
+          connectState = null;
+          linkModeActive = false;
+          renderGraph();
+        });
+        return;
+      }
+
+      if (linkModeActive) {
+        banner.classList.remove('hidden');
+        txt.textContent = 'Link Mode: Tap a source node first, then tap the target node to connect them.';
+        btns.innerHTML = `<button id="cancelLinkBtn" type="button" class="flat-btn surface-2 px-2.5 py-1 text-[11px] font-semibold text-main">Done</button>`;
+        el('cancelLinkBtn').addEventListener('click', () => {
+          linkModeActive = false;
+          updateGraphActionBanner();
+        });
+        return;
+      }
+
+      if (selectedEdge) {
+        const src = appState.project.nodes.find(n => n.id === selectedEdge.sourceId);
+        const ch = src?.choices?.find(c => c.id === selectedEdge.choiceId);
+        if (!src || !ch) {
+          selectedEdge = null;
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        txt.innerHTML = `Connection <strong class="font-mono-ui">${escapeHtml(src.id)} → ${escapeHtml(ch.targetNodeId)}</strong>${ch.labelText ? ` (“${escapeHtml(ch.labelText.slice(0, 40))}”)` : ''}`;
+        btns.innerHTML = `
+          <button id="editEdgeChoiceBtn" type="button" class="flat-btn surface-2 px-2.5 py-1 text-[11px] font-semibold text-main">Edit</button>
+          <button id="disconnectEdgeBtn" type="button" class="flat-btn bg-terra px-2.5 py-1 text-[11px] font-semibold">Disconnect</button>
+          <button id="closeEdgeBannerBtn" type="button" class="flat-btn surface-2 px-2 py-1 text-[11px] text-sub">×</button>
+        `;
+        el('editEdgeChoiceBtn').addEventListener('click', () => {
+          appState.selectedNodeId = src.id;
+          selectedEdge = null;
+          renderGraph();
+          renderNodeEditor();
+        });
+        el('disconnectEdgeBtn').addEventListener('click', disconnectSelectedEdge);
+        el('closeEdgeBannerBtn').addEventListener('click', () => {
+          selectedEdge = null;
+          renderGraphEdges();
+          updateGraphActionBanner();
+        });
+        return;
+      }
+
+      banner.classList.add('hidden');
+    }
+
+    function applyGraphTransform() {
+      const stage = el('graphStage');
+      const vp = el('graphViewport');
+      if (stage) {
+        stage.style.transform = `translate(${graphView.x}px, ${graphView.y}px) scale(${graphView.zoom})`;
+      }
+      if (vp) {
+        const gridStep = Math.max(8, 24 * graphView.zoom);
+        vp.style.backgroundSize = `${gridStep}px ${gridStep}px`;
+        vp.style.backgroundPosition = `${graphView.x}px ${graphView.y}px`;
+      }
+      const zBtn = el('zoomResetBtn');
+      if (zBtn) zBtn.textContent = `${Math.round(graphView.zoom * 100)}%`;
+    }
+
+    function zoomGraphAt(nextZoom, clientX = null, clientY = null) {
+      const vp = el('graphViewport');
+      if (!vp) return;
+      const clamped = Math.max(0.25, Math.min(3.0, nextZoom));
+      const rect = vp.getBoundingClientRect();
+      const px = clientX !== null ? (clientX - rect.left) : rect.width / 2;
+      const py = clientY !== null ? (clientY - rect.top) : rect.height / 2;
+      const worldX = (px - graphView.x) / graphView.zoom;
+      const worldY = (py - graphView.y) / graphView.zoom;
+      graphView.zoom = clamped;
+      graphView.x = Math.round(px - worldX * clamped);
+      graphView.y = Math.round(py - worldY * clamped);
+      applyGraphTransform();
+    }
+
+    function fitGraphView() {
+      const vp = el('graphViewport');
+      const nodes = appState.project.nodes;
+      if (!vp || !nodes.length) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      nodes.forEach(n => {
+        const x = n.editorPos?.x || 40;
+        const y = n.editorPos?.y || 40;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x + 204);
+        maxY = Math.max(maxY, y + 120);
+      });
+      const pad = 48;
+      const contentW = Math.max(220, maxX - minX);
+      const contentH = Math.max(140, maxY - minY);
+      const rect = vp.getBoundingClientRect();
+      const vw = Math.max(320, rect.width);
+      const vh = Math.max(320, rect.height);
+      const nextZoom = Math.max(0.35, Math.min(1.15, Math.min((vw - pad * 2) / contentW, (vh - pad * 2) / contentH)));
+      graphView.zoom = nextZoom;
+      graphView.x = Math.round((vw - contentW * nextZoom) / 2 - minX * nextZoom);
+      graphView.y = Math.round((vh - contentH * nextZoom) / 2 - minY * nextZoom);
+      applyGraphTransform();
+    }
+
+    function renderGraphEdges() {
+      const edgesSvg = el('graphEdgesSvg');
+      if (!edgesSvg) return;
+      const proj = appState.project;
+
+      let svgHtml = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--text-muted)" />
+          </marker>
+          <marker id="arrow-sel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent-terra)" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent-sage)" />
+          </marker>
+        </defs>
+      `;
+
+      proj.nodes.forEach(src => {
+        const sx = (src.editorPos?.x || 40) + 196;
+        const sy = (src.editorPos?.y || 40) + 46;
+        (src.choices || []).forEach((ch, idx) => {
+          if (!ch.targetNodeId) return;
+          const dst = proj.nodes.find(n => n.id === ch.targetNodeId);
+          if (!dst) return;
+          const dx = dst.editorPos?.x || 40;
+          const dy = (dst.editorPos?.y || 40) + 46;
+          const midX = (sx + dx) / 2;
+          const offset = (idx - 0.5) * 14;
+          const dPath = `M ${sx} ${sy + offset} C ${midX} ${sy + offset}, ${midX} ${dy}, ${dx} ${dy}`;
+          const isSel = selectedEdge && selectedEdge.sourceId === src.id && selectedEdge.choiceId === ch.id;
+          svgHtml += `<path d="${dPath}" fill="none" stroke="${isSel ? 'var(--accent-terra)' : 'var(--text-muted)'}" stroke-width="${isSel ? '3' : '2'}" opacity="${isSel ? '1' : '0.72'}" marker-end="url(#${isSel ? 'arrow-sel' : 'arrow'})" />`;
+          svgHtml += `<path class="edge-hit" data-edge-src="${escapeAttr(src.id)}" data-edge-ch="${escapeAttr(ch.id)}" d="${dPath}" fill="none" stroke="transparent" stroke-width="16" />`;
+        });
+      });
+
+      // Live rubber-band preview line when dragging from a node's output port
+      if (connectState && connectState.mode === 'drag') {
+        const src = proj.nodes.find(n => n.id === connectState.sourceId);
+        if (src) {
+          const sx = (src.editorPos?.x || 40) + 196;
+          const sy = (src.editorPos?.y || 40) + 46;
+          const dx = connectState.curX;
+          const dy = connectState.curY;
+          const midX = (sx + dx) / 2;
+          svgHtml += `<path d="M ${sx} ${sy} C ${midX} ${sy}, ${midX} ${dy}, ${dx} ${dy}" fill="none" stroke="var(--accent-sage)" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrow-link)" />`;
+        }
+      }
+
+      edgesSvg.innerHTML = svgHtml;
+
+      edgesSvg.querySelectorAll('.edge-hit').forEach(hit => {
+        const selectThisEdge = (e) => {
+          e.stopPropagation();
+          selectedEdge = { sourceId: hit.dataset.edgeSrc, choiceId: hit.dataset.edgeCh };
+          renderGraphEdges();
+          updateGraphActionBanner();
+        };
+        hit.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          selectThisEdge(e);
+        });
+        hit.addEventListener('touchstart', selectThisEdge, { passive: true });
+      });
+    }
+
+    function updateNodeSelectionClasses() {
+      document.querySelectorAll('#graphNodesLayer .graph-node').forEach(nodeEl => {
+        const id = nodeEl.dataset.nodeId;
+        nodeEl.classList.toggle('selected', id === appState.selectedNodeId);
+        nodeEl.classList.toggle('link-source', Boolean(connectState && connectState.sourceId === id));
+        nodeEl.classList.toggle('link-target-hover', Boolean(connectState && connectState.hoverTargetId === id));
+      });
+    }
+
+    function renderGraph() {
+      const nodesLayer = el('graphNodesLayer');
+      const q = (el('nodeSearchInput').value || '').trim().toLowerCase();
+
+      nodesLayer.innerHTML = '';
+      const proj = appState.project;
+
+      renderGraphEdges();
+
+      // Render draggable node cards
+      proj.nodes.forEach(node => {
+        const isSel = node.id === appState.selectedNodeId;
+        const matches = !q || node.title.toLowerCase().includes(q) || node.id.toLowerCase().includes(q) || (node.bodyText || '').toLowerCase().includes(q);
+        const wc = wordCount(node.bodyText);
+        const cadenceWarn = wc > 200 && (node.choices || []).length > 0;
+
+        const div = document.createElement('div');
+        div.className = `graph-node surface-1 ${isSel ? 'selected' : ''} ${matches ? 'opacity-100' : 'opacity-30'}`;
+        div.style.left = `${node.editorPos?.x || 40}px`;
+        div.style.top = `${node.editorPos?.y || 40}px`;
+        div.dataset.nodeId = node.id;
+
+        const headerColor = KIND_COLORS[node.kind] || 'bg-sage';
+        const isStart = proj.startNodeId === node.id;
+
+        div.innerHTML = `
+          <div class="node-port-in" title="Incoming connections"></div>
+          ${node.kind !== 'ending' ? `<button type="button" class="node-port-out" data-port-out="${escapeAttr(node.id)}" title="Drag or tap to connect to another node">+</button>` : ''}
+          <div class="${headerColor} px-2.5 py-1.5 rounded-t-[10px] flex items-center justify-between gap-1">
+            <span class="font-mono-ui text-[10px] uppercase truncate">${isStart ? '★ ' : ''}${escapeHtml(node.id)}</span>
+            <span class="font-mono-ui text-[9px] opacity-85 shrink-0">${PACING_BADGES[node.pacing] || '■'}</span>
+          </div>
+          <div class="p-2.5 flex flex-col gap-1">
+            <div class="text-xs font-bold text-main truncate">${escapeHtml(node.title)}</div>
+            <div class="text-[10px] ${node.bodyText ? 'text-sub' : 'text-faint italic'} line-clamp-2 leading-snug">${escapeHtml(node.bodyText || node.guideHint || 'Empty passage — click to write...')}</div>
+            <div class="flex items-center justify-between pt-1 mt-0.5 border-t border-subtle font-mono-ui text-[9px] text-faint">
+              <span>${(node.choices || []).length} choices</span>
+              <span class="${cadenceWarn ? 'text-main font-bold' : ''}">${wc}w${cadenceWarn ? ' !' : ''}</span>
+            </div>
+          </div>
+        `;
+
+        // Output Port: Drag or Tap to Connect
+        const outPort = div.querySelector('.node-port-out');
+        if (outPort) {
+          const startPortConnect = (clientX, clientY, e) => {
+            e.stopPropagation();
+            if (e.cancelable) e.preventDefault();
+            const pt = clientToStage(clientX, clientY);
+            selectedEdge = null;
+            connectState = {
+              mode: 'drag',
+              sourceId: node.id,
+              startX: clientX,
+              startY: clientY,
+              curX: pt.x,
+              curY: pt.y,
+              moved: false,
+              hoverTargetId: null
+            };
+            updateNodeSelectionClasses();
+            renderGraphEdges();
+            updateGraphActionBanner();
+          };
+          outPort.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            startPortConnect(e.clientX, e.clientY, e);
+          });
+          outPort.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            startPortConnect(e.touches[0].clientX, e.touches[0].clientY, e);
+          }, { passive: false });
+        }
+
+        // Shared Node Select / Drag / Link-Tap Handler (NEVER tears down DOM on start!)
+        const startNodeInteraction = (clientX, clientY, e) => {
+          if (e.target.closest('.node-port-out')) return;
+          e.stopPropagation();
+
+          // If we are waiting for a target node in Tap-to-Link mode, connect immediately!
+          if (connectState && connectState.mode === 'tap') {
+            if (connectState.sourceId === node.id) {
+              connectState = null;
+              updateNodeSelectionClasses();
+              updateGraphActionBanner();
+              return;
+            }
+            const srcId = connectState.sourceId;
+            connectState = null;
+            linkModeActive = false;
+            connectNodes(srcId, node.id);
+            return;
+          }
+
+          // If Link Mode toolbar toggle is active, pick this node as the source
+          if (linkModeActive) {
+            if (node.kind === 'ending') {
+              showToast('Ending nodes cannot link outward — pick a Passage or Card first');
+              return;
+            }
+            connectState = { mode: 'tap', sourceId: node.id, hoverTargetId: null };
+            updateNodeSelectionClasses();
+            updateGraphActionBanner();
+            return;
+          }
+
+          selectedEdge = null;
+          const prevSel = appState.selectedNodeId;
+          appState.selectedNodeId = node.id;
+          dragState = {
+            nodeId: node.id,
+            el: div,
+            startX: clientX,
+            startY: clientY,
+            origX: node.editorPos?.x || 40,
+            origY: node.editorPos?.y || 40,
+            moved: false
+          };
+          updateNodeSelectionClasses();
+          updateGraphActionBanner();
+          if (prevSel !== node.id) renderNodeEditor();
+        };
+
+        div.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          startNodeInteraction(e.clientX, e.clientY, e);
+        });
+
+        div.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          startNodeInteraction(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: true });
+
+        nodesLayer.appendChild(div);
+      });
+
+      updateNodeSelectionClasses();
+      updateGraphActionBanner();
+      applyGraphTransform();
+    }
+
+    // Background Pan, Touch Pinch-Zoom & Scroll-Wheel Zoom on Macro-Graph Viewport
+    const graphVpEl = el('graphViewport');
+    graphVpEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    graphVpEl.addEventListener('mousedown', (e) => {
+      if (e.target.closest('#graphControlsHud') || e.target.closest('#graphActionBanner')) return;
+      if (e.target.closest('.edge-hit')) return;
+      const isBgLeft = e.button === 0 && !e.target.closest('.graph-node');
+      const isRightOrMid = e.button === 1 || e.button === 2;
+      if (!isBgLeft && !isRightOrMid) return;
+      e.preventDefault();
+      if (isBgLeft) {
+        if (connectState && connectState.mode === 'tap') {
+          connectState = null;
+          updateNodeSelectionClasses();
+          updateGraphActionBanner();
+        }
+        if (selectedEdge) {
+          selectedEdge = null;
+          renderGraphEdges();
+          updateGraphActionBanner();
+        }
+      }
+      panState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: graphView.x,
+        origY: graphView.y
+      };
+      graphVpEl.classList.add('graph-panning');
+    });
+
+    graphVpEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest('#graphControlsHud') || e.target.closest('#graphActionBanner')) return;
+      if (e.target.closest('.edge-hit')) return;
+      if (e.touches.length === 2) {
+        dragState = null;
+        panState = null;
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const rect = graphVpEl.getBoundingClientRect();
+        const midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+        const midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        pinchState = {
+          origDist: Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1,
+          origZoom: graphView.zoom,
+          worldX: (midX - graphView.x) / graphView.zoom,
+          worldY: (midY - graphView.y) / graphView.zoom
+        };
+      } else if (e.touches.length === 1 && !e.target.closest('.graph-node')) {
+        if (connectState && connectState.mode === 'tap') {
+          connectState = null;
+          updateNodeSelectionClasses();
+          updateGraphActionBanner();
+        }
+        if (selectedEdge) {
+          selectedEdge = null;
+          renderGraphEdges();
+          updateGraphActionBanner();
+        }
+        const t = e.touches[0];
+        panState = {
+          startX: t.clientX,
+          startY: t.clientY,
+          origX: graphView.x,
+          origY: graphView.y
+        };
+        graphVpEl.classList.add('graph-panning');
+      }
+    }, { passive: true });
+
+    graphVpEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      zoomGraphAt(graphView.zoom * factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    el('zoomInBtn').addEventListener('click', () => zoomGraphAt(graphView.zoom * 1.18));
+    el('zoomOutBtn').addEventListener('click', () => zoomGraphAt(graphView.zoom / 1.18));
+    el('zoomResetBtn').addEventListener('click', () => {
+      graphView = { x: 0, y: 0, zoom: 1 };
+      applyGraphTransform();
+    });
+    el('zoomFitBtn').addEventListener('click', fitGraphView);
+
+    function handlePointerMove(clientX, clientY) {
+      if (connectState && connectState.mode === 'drag') {
+        if (Math.hypot(clientX - connectState.startX, clientY - connectState.startY) > 6) {
+          connectState.moved = true;
+        }
+        const pt = clientToStage(clientX, clientY);
+        connectState.curX = pt.x;
+        connectState.curY = pt.y;
+        const hov = findNodeIdAtPoint(clientX, clientY, connectState.sourceId);
+        if (hov !== connectState.hoverTargetId) {
+          connectState.hoverTargetId = hov;
+          updateNodeSelectionClasses();
+        }
+        renderGraphEdges();
+        return;
+      }
+      if (panState) {
+        graphView.x = Math.round(panState.origX + (clientX - panState.startX));
+        graphView.y = Math.round(panState.origY + (clientY - panState.startY));
+        applyGraphTransform();
+        return;
+      }
+      if (!dragState) return;
+      const dx = (clientX - dragState.startX) / graphView.zoom;
+      const dy = (clientY - dragState.startY) / graphView.zoom;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+      const node = appState.project.nodes.find(n => n.id === dragState.nodeId);
+      if (node) {
+        const nx = Math.max(16, Math.round(dragState.origX + dx));
+        const ny = Math.max(16, Math.round(dragState.origY + dy));
+        node.editorPos = { x: nx, y: ny };
+        if (dragState.el) {
+          dragState.el.style.left = `${nx}px`;
+          dragState.el.style.top = `${ny}px`;
+        }
+        renderGraphEdges();
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      handlePointerMove(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (pinchState && e.touches.length === 2) {
+        e.preventDefault();
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
+        const rect = graphVpEl.getBoundingClientRect();
+        const midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+        const midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        const nextZoom = Math.max(0.25, Math.min(3.0, pinchState.origZoom * (dist / pinchState.origDist)));
+        graphView.zoom = nextZoom;
+        graphView.x = Math.round(midX - pinchState.worldX * nextZoom);
+        graphView.y = Math.round(midY - pinchState.worldY * nextZoom);
+        applyGraphTransform();
+        return;
+      }
+      if ((connectState && connectState.mode === 'drag') || panState || dragState) {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }
+    }, { passive: false });
+
+    function clearGraphInteractions(endClientX = null, endClientY = null) {
+      if (connectState && connectState.mode === 'drag') {
+        const srcId = connectState.sourceId;
+        if (connectState.moved) {
+          const targetId = (endClientX !== null && endClientY !== null)
+            ? findNodeIdAtPoint(endClientX, endClientY, srcId)
+            : connectState.hoverTargetId;
+          connectState = null;
+          if (targetId) {
+            connectNodes(srcId, targetId);
+          } else {
+            updateNodeSelectionClasses();
+            renderGraphEdges();
+            updateGraphActionBanner();
+          }
+        } else {
+          // User tapped the + port without dragging → switch to Tap-to-Link mode (great for iPad!)
+          connectState = { mode: 'tap', sourceId: srcId, hoverTargetId: null };
+          updateNodeSelectionClasses();
+          renderGraphEdges();
+          updateGraphActionBanner();
+        }
+      }
+      dragState = null;
+      pinchState = null;
+      if (panState) {
+        panState = null;
+        graphVpEl.classList.remove('graph-panning');
+      }
+    }
+
+    window.addEventListener('mouseup', (e) => clearGraphInteractions(e.clientX, e.clientY));
+    window.addEventListener('touchend', (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      clearGraphInteractions(t ? t.clientX : null, t ? t.clientY : null);
+    });
+    window.addEventListener('touchcancel', () => clearGraphInteractions());
+
+    function renderNodeEditor() {
+      const panel = el('nodeEditorPanel');
+      const proj = appState.project;
+      const node = proj.nodes.find(n => n.id === appState.selectedNodeId) || proj.nodes[0];
+      if (!node) {
+        panel.innerHTML = '<p class="text-xs text-sub">Select or add a node to start authoring.</p>';
+        return;
+      }
+
+      const wc = wordCount(node.bodyText);
+      let cadenceBadge = `<span class="bg-sage font-mono-ui text-[10px] px-2 py-0.5 rounded">${wc}w • Crisp Cadence</span>`;
+      if (wc > 400) cadenceBadge = `<span class="bg-terra font-mono-ui text-[10px] px-2 py-0.5 rounded">${wc}w • Wall of Text (&gt;400w)</span>`;
+      else if (wc > 200) cadenceBadge = `<span class="bg-ochre font-mono-ui text-[10px] px-2 py-0.5 rounded">${wc}w • Getting Long (&gt;200w)</span>`;
+
+      const locOptions = proj.locations.map(l =>
+        `<option value="${escapeAttr(l.id)}" ${node.locationId === l.id ? 'selected' : ''}>${escapeHtml(l.name)}</option>`
+      ).join('');
+
+      const nodeOptions = [
+        `<option value="">— Disconnected —</option>`,
+        `<option value="hub_return">↩ Return to Spatial Hub</option>`,
+        ...proj.nodes.map(n => `<option value="${escapeAttr(n.id)}">→ ${escapeHtml(n.id)}</option>`)
+      ].join('');
+
+      const isCard = node.kind === 'card' || node.kind === 'sticky_card';
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-subtle">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Node Inspector</span>
+            ${cadenceBadge}
+          </div>
+          ${proj.nodes.length > 1 ? `<button id="deleteNodeBtn" class="flat-btn bg-terra px-2.5 py-1 text-[11px] font-semibold shrink-0">Delete</button>` : ''}
+        </div>
+
+        ${node.guideHint ? `
+        <div class="guide-only surface-card border border-subtle rounded-xl p-3 flex flex-col gap-1">
+          <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub font-bold">What This Node Is For</span>
+          <p class="text-xs text-main leading-relaxed">${escapeHtml(node.guideHint)}</p>
+        </div>
+        ` : ''}
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Slug ID (Stable Link)</label>
+            <input id="edNodeId" type="text" value="${escapeAttr(node.id)}" class="flat-input w-full px-2.5 py-1.5 text-xs font-mono-ui" />
+          </div>
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Node Title</label>
+            <input id="edNodeTitle" type="text" value="${escapeAttr(node.title)}" class="flat-input w-full px-2.5 py-1.5 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Kind</label>
+            <select id="edNodeKind" class="flat-select w-full px-2 py-1.5 text-xs">
+              <option value="passage" ${node.kind === 'passage' ? 'selected' : ''}>Passage</option>
+              <option value="card" ${node.kind === 'card' ? 'selected' : ''}>Card (1-Use)</option>
+              <option value="sticky_card" ${node.kind === 'sticky_card' ? 'selected' : ''}>Sticky Card</option>
+              <option value="ending" ${node.kind === 'ending' ? 'selected' : ''}>Ending</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Pacing Block</label>
+            <select id="edNodePacing" class="flat-select w-full px-2 py-1.5 text-xs">
+              <option value="square" ${node.pacing === 'square' ? 'selected' : ''}>■ Square</option>
+              <option value="knobbly" ${node.pacing === 'knobbly' ? 'selected' : ''}>❖ Knobbly</option>
+              <option value="wheel" ${node.pacing === 'wheel' ? 'selected' : ''}>◎ Wheel</option>
+              <option value="rhombus" ${node.pacing === 'rhombus' ? 'selected' : ''}>◆ Rhombus</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Location</label>
+            <select id="edNodeLoc" class="flat-select w-full px-2 py-1.5 text-xs">${locOptions}</select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Necessary Conds (req-)</label>
+            <input id="edNodeNec" type="text" value="${escapeAttr((node.necessaryConds || []).join(', '))}" class="flat-input w-full px-2.5 py-1.5 text-xs font-mono-ui" placeholder="e.g. rumors>=2" />
+            <span class="guide-only text-[10px] text-faint block mt-0.5">Card unlocks only when all pass</span>
+          </div>
+          <div>
+            <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Redundancy Conds (hide)</label>
+            <input id="edNodeRed" type="text" value="${escapeAttr((node.redundancyConds || []).join(', '))}" class="flat-input w-full px-2.5 py-1.5 text-xs font-mono-ui" placeholder="e.g. rumors>=5" />
+            <span class="guide-only text-[10px] text-faint block mt-0.5">Card retires once any passes</span>
+          </div>
+        </div>
+
+        ${isCard ? `
+        <div>
+          <label class="font-mono-ui text-[10px] uppercase text-sub block mb-1">Card Cover Teaser (QBN Split)</label>
+          <input id="edNodeCover" type="text" value="${escapeAttr(node.coverText || '')}" class="flat-input w-full px-2.5 py-1.5 text-xs" placeholder="${escapeAttr(node.exampleCover ? 'Example: ' + node.exampleCover : 'Short teaser shown in Hub/Deck before opening...')}" />
+        </div>
+        ` : ''}
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-mono-ui text-[10px] uppercase text-sub">Prose Body</label>
+            <div class="flex items-center gap-2">
+              <span class="font-mono-ui text-[9px] text-faint">\${var} • @{cond A|B} • {a|b|c}</span>
+              ${node.exampleBody && !node.bodyText ? `<button id="peekExampleBtn" type="button" class="flat-btn surface-2 px-2 py-0.5 text-[10px] font-semibold text-main">Insert Example</button>` : ''}
+            </div>
+          </div>
+          <textarea id="edNodeBody" rows="5" class="flat-textarea w-full p-2.5 text-xs leading-relaxed" placeholder="${escapeAttr(node.guideHint || 'Write 100–200 words here...')}">${escapeHtml(node.bodyText || '')}</textarea>
+        </div>
+
+        <!-- Outgoing Choices / Edges -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-subtle">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Choices &amp; Edges (Accept / Reject / Deflect)</span>
+            <button id="addChoiceBtn" class="flat-btn bg-charcoal px-2.5 py-1 text-[11px] font-semibold">+ Add Choice</button>
+          </div>
+          <p class="guide-only text-[11px] text-sub leading-snug">Each choice links to a target node, optionally requires a stat (<code class="font-mono-ui">coin>=5</code>), and mutates stats/clocks (<code class="font-mono-ui">finesse %+ 20</code> or <code class="font-mono-ui">clock:suspicion += 1</code>).</p>
+          <div id="edChoicesList" class="flex flex-col gap-2">
+            ${(node.choices || []).map((ch, i) => `
+              <div class="surface-card border border-subtle rounded-xl p-2.5 flex flex-col gap-2" data-choice-idx="${i}">
+                <div class="flex items-center gap-1.5">
+                  <input type="text" data-ch-field="labelText" value="${escapeAttr(ch.labelText)}" class="flat-input flex-1 px-2 py-1 text-xs font-medium" placeholder="${escapeAttr(CHOICE_ROLE_HINTS[ch.roleTag] || 'Write player choice label...')}" />
+                  <button data-del-choice="${i}" class="flat-btn surface-2 px-2 py-1 text-[11px] text-sub hover:text-main">×</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <select data-ch-field="targetNodeId" class="flat-select px-1.5 py-1 text-[11px] font-mono-ui">
+                    ${nodeOptions.replace(`value="${escapeAttr(ch.targetNodeId)}"`, `value="${escapeAttr(ch.targetNodeId)}" selected`)}
+                  </select>
+                  <select data-ch-field="roleTag" class="flat-select px-1.5 py-1 text-[11px]">
+                    <option value="accept" ${ch.roleTag === 'accept' ? 'selected' : ''}>Accept</option>
+                    <option value="reject" ${ch.roleTag === 'reject' ? 'selected' : ''}>Reject</option>
+                    <option value="deflect" ${ch.roleTag === 'deflect' ? 'selected' : ''}>Deflect</option>
+                    <option value="trapdoor" ${ch.roleTag === 'trapdoor' ? 'selected' : ''}>Trapdoor</option>
+                  </select>
+                  <select data-ch-field="reusePolicy" class="flat-select px-1.5 py-1 text-[11px]">
+                    <option value="once" ${ch.reusePolicy === 'once' ? 'selected' : ''}>Once</option>
+                    <option value="sticky" ${ch.reusePolicy === 'sticky' ? 'selected' : ''}>Sticky</option>
+                    <option value="disable_reuse" ${ch.reusePolicy === 'disable_reuse' ? 'selected' : ''}>Disable Reuse</option>
+                    <option value="fallback" ${ch.reusePolicy === 'fallback' ? 'selected' : ''}>Fallback</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="text" data-ch-field="selectableIf" value="${escapeAttr(ch.selectableIf || '')}" class="flat-input px-2 py-1 text-[11px] font-mono-ui" placeholder="selectableIf (e.g. coin>=5)" />
+                  <input type="text" data-ch-effects="${i}" value="${escapeAttr((ch.effects || []).map(e => `${e.target} ${e.op} ${e.val}`).join(', '))}" class="flat-input px-2 py-1 text-[11px] font-mono-ui" placeholder="Effects: finesse %+ 20, coin -= 5" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // Bind Node Field Listeners
+      el('edNodeId').addEventListener('change', (e) => {
+        const oldId = node.id;
+        const newId = e.target.value.trim().replace(/\s+/g, '_');
+        if (!newId || proj.nodes.some(n => n.id === newId && n !== node)) {
+          e.target.value = oldId;
+          showToast('Slug ID must be unique');
+          return;
+        }
+        node.id = newId;
+        if (proj.startNodeId === oldId) proj.startNodeId = newId;
+        proj.nodes.forEach(n => (n.choices || []).forEach(c => { if (c.targetNodeId === oldId) c.targetNodeId = newId; }));
+        appState.selectedNodeId = newId;
+        renderGraph();
+      });
+
+      el('edNodeTitle').addEventListener('input', (e) => { node.title = e.target.value; renderGraph(); });
+      el('edNodeKind').addEventListener('change', (e) => { node.kind = e.target.value; renderGraph(); renderNodeEditor(); });
+      el('edNodePacing').addEventListener('change', (e) => { node.pacing = e.target.value; renderGraph(); });
+      el('edNodeLoc').addEventListener('change', (e) => { node.locationId = e.target.value; });
+      el('edNodeNec').addEventListener('input', (e) => { node.necessaryConds = e.target.value.split(',').map(s => s.trim()).filter(Boolean); });
+      el('edNodeRed').addEventListener('input', (e) => { node.redundancyConds = e.target.value.split(',').map(s => s.trim()).filter(Boolean); });
+      if (el('edNodeCover')) el('edNodeCover').addEventListener('input', (e) => { node.coverText = e.target.value; });
+      el('edNodeBody').addEventListener('input', (e) => { node.bodyText = e.target.value; renderGraph(); });
+
+      if (el('peekExampleBtn')) {
+        el('peekExampleBtn').addEventListener('click', () => {
+          node.bodyText = node.exampleBody || '';
+          if (node.exampleCover && !node.coverText) node.coverText = node.exampleCover;
+          (node.choices || []).forEach(ch => { if (!ch.labelText && ch.exampleLabel) ch.labelText = ch.exampleLabel; });
+          renderGraph();
+          renderNodeEditor();
+          showToast('Inserted example prose for this node');
+        });
+      }
+
+      if (el('deleteNodeBtn')) {
+        el('deleteNodeBtn').addEventListener('click', () => {
+          proj.nodes = proj.nodes.filter(n => n.id !== node.id);
+          if (proj.startNodeId === node.id && proj.nodes[0]) proj.startNodeId = proj.nodes[0].id;
+          appState.selectedNodeId = proj.nodes[0]?.id || null;
+          renderGraph();
+          renderNodeEditor();
+          showToast('Node deleted');
+        });
+      }
+
+      el('addChoiceBtn').addEventListener('click', () => {
+        node.choices = node.choices || [];
+        node.choices.push({
+          id: 'c_' + Math.random().toString(36).slice(2, 7),
+          labelText: '',
+          roleTag: 'accept',
+          showIf: '',
+          selectableIf: '',
+          reusePolicy: 'sticky',
+          targetNodeId: proj.nodes[0].id,
+          effects: []
+        });
+        renderGraph();
+        renderNodeEditor();
+      });
+
+      panel.querySelectorAll('[data-choice-idx]').forEach(row => {
+        const idx = Number(row.dataset.choiceIdx);
+        const ch = node.choices[idx];
+        row.querySelectorAll('[data-ch-field]').forEach(inp => {
+          const evt = inp.tagName === 'SELECT' ? 'change' : 'input';
+          inp.addEventListener(evt, (e) => {
+            ch[inp.dataset.chField] = e.target.value;
+            if (inp.dataset.chField === 'targetNodeId') renderGraph();
+          });
+        });
+        const effInp = row.querySelector('[data-ch-effects]');
+        effInp.addEventListener('change', (e) => {
+          const parsed = [];
+          e.target.value.split(',').map(s => s.trim()).filter(Boolean).forEach(part => {
+            const m = part.match(/^([a-zA-Z0-9_:]+)\s*(%\+|%-|\+=|-=|=)\s*(-?\d+)$/);
+            if (m) parsed.push({ target: m[1], op: m[2], val: Number(m[3]) });
+          });
+          ch.effects = parsed;
+        });
+        row.querySelector('[data-del-choice]').addEventListener('click', () => {
+          node.choices.splice(idx, 1);
+          renderGraph();
+          renderNodeEditor();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. VIEW 3: SYSTEMS REGISTRY (QUALITIES, CLOCKS, LOCATIONS)
+    // =========================================================================
+    function renderSystems() {
+      const proj = appState.project;
+
+      // Qualities
+      const qList = el('qualitiesList');
+      qList.innerHTML = '';
+      if (!proj.qualities.length) {
+        qList.innerHTML = '<p class="text-xs text-faint italic">No qualities defined yet. Click + Add Quality.</p>';
+      }
+      proj.qualities.forEach((q, idx) => {
+        const row = document.createElement('div');
+        row.className = 'surface-card border border-subtle rounded-xl p-3 grid grid-cols-12 gap-2 items-center text-xs';
+        row.innerHTML = `
+          <input data-q="id" value="${escapeAttr(q.id)}" class="flat-input col-span-3 px-2 py-1 font-mono-ui text-[11px]" placeholder="id" />
+          <input data-q="label" value="${escapeAttr(q.label)}" class="flat-input col-span-3 px-2 py-1 font-medium" placeholder="Label" />
+          <select data-q="type" class="flat-select col-span-3 px-1.5 py-1 text-[11px]">
+            <option value="skill" ${q.type === 'skill' ? 'selected' : ''}>Skill</option>
+            <option value="trait_pair" ${q.type === 'trait_pair' ? 'selected' : ''}>Opposed Pair</option>
+            <option value="virtue" ${q.type === 'virtue' ? 'selected' : ''}>Virtue</option>
+            <option value="world" ${q.type === 'world' ? 'selected' : ''}>World / NPC</option>
+            <option value="resource" ${q.type === 'resource' ? 'selected' : ''}>Resource</option>
+            <option value="flag" ${q.type === 'flag' ? 'selected' : ''}>Flag (0/1)</option>
+          </select>
+          <input data-q="initialValue" type="number" value="${q.initialValue}" class="flat-input col-span-2 px-2 py-1 font-mono-ui text-[11px]" title="Initial Value" />
+          <button data-del-q="${idx}" class="flat-btn surface-2 col-span-1 py-1 text-sub">×</button>
+        `;
+        row.querySelectorAll('[data-q]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            q[inp.dataset.q] = inp.type === 'number' ? Number(e.target.value) : e.target.value.trim();
+          });
+        });
+        row.querySelector('[data-del-q]').addEventListener('click', () => {
+          proj.qualities.splice(idx, 1);
+          renderSystems();
+        });
+        qList.appendChild(row);
+      });
+
+      // Clocks
+      const cList = el('clocksList');
+      cList.innerHTML = '';
+      if (!proj.clocks.length) {
+        cList.innerHTML = '<p class="text-xs text-faint italic">No clocks yet. Add a Progress, Threat, or Deadline clock.</p>';
+      }
+      proj.clocks.forEach((c, idx) => {
+        const row = document.createElement('div');
+        row.className = 'surface-card border border-subtle rounded-xl p-3 flex flex-col gap-2 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input data-c="label" value="${escapeAttr(c.label)}" class="flat-input flex-1 px-2 py-1 font-semibold" />
+            <select data-c="polarity" class="flat-select px-2 py-1 text-[11px]">
+              <option value="progress" ${c.polarity === 'progress' ? 'selected' : ''}>Progress</option>
+              <option value="threat" ${c.polarity === 'threat' ? 'selected' : ''}>Threat</option>
+              <option value="deadline" ${c.polarity === 'deadline' ? 'selected' : ''}>Deadline</option>
+            </select>
+            <button data-del-c="${idx}" class="flat-btn surface-2 px-2 py-1 text-sub">×</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 font-mono-ui text-[11px]">
+            <label class="flex items-center gap-1 text-sub">Segs:<input data-c="segments" type="number" min="2" max="12" value="${c.segments}" class="flat-input w-12 px-1.5 py-0.5" /></label>
+            <label class="flex items-center gap-1 text-sub">/Cycle:<input data-c="tickPerCycle" type="number" min="0" max="4" value="${c.tickPerCycle}" class="flat-input w-12 px-1.5 py-0.5" /></label>
+            <input data-c="onCompleteNodeId" value="${escapeAttr(c.onCompleteNodeId || '')}" class="flat-input px-1.5 py-0.5" placeholder="onComplete node" />
+          </div>
+        `;
+        row.querySelectorAll('[data-c]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            c[inp.dataset.c] = inp.type === 'number' ? Number(e.target.value) : e.target.value.trim();
+          });
+        });
+        row.querySelector('[data-del-c]').addEventListener('click', () => {
+          proj.clocks.splice(idx, 1);
+          renderSystems();
+        });
+        cList.appendChild(row);
+      });
+
+      // Locations
+      const lList = el('locationsList');
+      lList.innerHTML = '';
+      proj.locations.forEach((l, idx) => {
+        const row = document.createElement('div');
+        row.className = 'surface-card border border-subtle rounded-xl p-2.5 flex items-center gap-2 text-xs';
+        row.innerHTML = `
+          <input data-l="id" value="${escapeAttr(l.id)}" class="flat-input w-28 px-2 py-1 font-mono-ui text-[11px]" />
+          <input data-l="name" value="${escapeAttr(l.name)}" class="flat-input flex-1 px-2 py-1 font-medium" />
+          ${proj.locations.length > 1 ? `<button data-del-l="${idx}" class="flat-btn surface-2 px-2 py-1 text-sub">×</button>` : ''}
+        `;
+        row.querySelectorAll('[data-l]').forEach(inp => {
+          inp.addEventListener('change', (e) => { l[inp.dataset.l] = e.target.value.trim(); });
+        });
+        if (row.querySelector('[data-del-l]')) {
+          row.querySelector('[data-del-l]').addEventListener('click', () => {
+            proj.locations.splice(idx, 1);
+            renderSystems();
+          });
+        }
+        lList.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: LAYER 3 SWAPPABLE UI ENGINE (BOOK UI vs RPG SPATIAL HUB UI)
+    // =========================================================================
+    function renderRuntimeUI() {
+      const proj = appState.project;
+      if (!runtime) runtime = createRuntime(proj);
+
+      el('shellBookBtn').className = `flat-btn px-3 py-1 text-xs font-semibold ${runtime.uiShell === 'book' ? 'bg-charcoal' : 'text-sub'}`;
+      el('shellRpgBtn').className = `flat-btn px-3 py-1 text-xs font-semibold ${runtime.uiShell === 'rpg_hub' ? 'bg-charcoal' : 'text-sub'}`;
+      el('playStepBadge').textContent = runtime.uiShell === 'rpg_hub' ? `Cycle ${runtime.cycleCount} • Turn ${runtime.turnCount}` : `Turn ${runtime.turnCount}`;
+      el('undoPlayBtn').disabled = runtime.history.length === 0;
+
+      const vp = el('runtimeViewport');
+
+      // --- RPG SPATIAL HUB VIEW (Flow Path B) ---
+      if (runtime.uiShell === 'rpg_hub' && runtime.inHub) {
+        const salient = getSalientStorylets(runtime, proj);
+        vp.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-subtle">
+            <div>
+              <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Spatial Hub // Cycle ${runtime.cycleCount}</span>
+              <h2 class="text-xl font-bold">${escapeHtml(proj.title)}</h2>
+            </div>
+            <button id="endCycleBtn" class="flat-btn bg-ochre px-4 py-2 text-xs font-semibold">End Cycle &amp; Roll Fresh Dice →</button>
+          </div>
+
+          ${runtime.lastLog ? `<div class="surface-1 rounded-xl px-3.5 py-2 text-xs font-mono-ui text-sub">${escapeHtml(runtime.lastLog)}</div>` : ''}
+
+          <!-- Action Dice Pool -->
+          <div class="surface-1 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-mono-ui text-[10px] uppercase text-sub block">Cycle Action Dice (Select a die before acting)</span>
+              <span class="text-[11px] text-faint">Scaled by Condition. Die + Skill ≥ 6 = Clean Success; &lt; 6 = Fail-Forward.</span>
+            </div>
+            <div id="diceTray" class="flex items-center gap-2">
+              ${runtime.dicePool.length ? runtime.dicePool.map((d, i) => `
+                <button data-die-idx="${i}" class="die-tile ${runtime.selectedDieIdx === i ? 'bg-charcoal selected' : 'surface-card text-main'}">${d}</button>
+              `).join('') : '<span class="font-mono-ui text-xs text-sub">0 dice left — End Cycle</span>'}
+            </div>
+          </div>
+
+          <!-- Salient Storylet Cards by Location -->
+          <div class="flex flex-col gap-2.5">
+            <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">Unlocked Storylets &amp; Location Actions (Ranked by Saliency)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${salient.length ? salient.map(({ node, score }) => {
+                const loc = proj.locations.find(l => l.id === node.locationId);
+                return `
+                  <button data-open-card="${escapeAttr(node.id)}" class="flat-btn surface-1 p-4 text-left flex flex-col justify-between gap-2 border border-subtle">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                      <span class="font-mono-ui text-[10px] uppercase text-sub">${escapeHtml(loc ? loc.name : 'Hub')}</span>
+                      <span class="font-mono-ui text-[9px] surface-2 px-1.5 py-0.5 rounded text-sub">Saliency ${score}</span>
+                    </div>
+                    <div class="text-sm font-bold text-main">${escapeHtml(node.title)}</div>
+                    <p class="text-xs text-sub leading-relaxed">${escapeHtml(node.coverText || (node.bodyText ? node.bodyText.slice(0, 90) : (node.guideHint || 'Unwritten storylet card')))}</p>
+                  </button>
+                `;
+              }).join('') : '<p class="text-xs text-sub">No unlocked card storylets match current conditions. Add card/sticky_card nodes in Author mode.</p>'}
+            </div>
+          </div>
+        `;
+
+        vp.querySelectorAll('[data-die-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            runtime.selectedDieIdx = Number(btn.dataset.dieIdx);
+            renderRuntimeUI();
+          });
+        });
+
+        vp.querySelectorAll('[data-open-card]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            enterRuntimeNode(runtime, proj, btn.dataset.openCard, true);
+            renderRuntimeUI();
+          });
+        });
+
+        el('endCycleBtn').addEventListener('click', () => {
+          advanceRpgCycle(runtime, proj);
+          renderRuntimeUI();
+        });
+      } else {
+        // --- READER / BOOK UI (Flow Path A, or Embedded RPG Encounter) ---
+        const node = proj.nodes.find(n => n.id === runtime.currentNodeId) || proj.nodes[0];
+        if (!node) {
+          vp.innerHTML = '<p class="text-sm text-sub">No start node found.</p>';
+          return;
+        }
+        const readCt = runtime.readCounts[node.id] || 1;
+        const sourceText = node.bodyText && node.bodyText.trim()
+          ? node.bodyText
+          : `[Blueprint Placeholder — ${node.guideHint || 'Write this passage in the Author tab.'}]`;
+        const renderedBody = renderProseText(sourceText, runtime.vars, runtime.clocks, readCt);
+        const paragraphs = renderedBody.split(/\n+/).filter(Boolean);
+
+        const roleBadge = { accept: 'bg-sage', reject: 'bg-terra', deflect: 'bg-slate', trapdoor: 'bg-ochre' };
+
+        const validChoices = (node.choices || []).filter(ch => {
+          if (ch.showIf && !evalConditionString(ch.showIf, runtime.vars, runtime.clocks)) return false;
+          if ((ch.reusePolicy === 'once' || ch.reusePolicy === 'hide_reuse') && runtime.usedChoiceIds.includes(ch.id)) return false;
+          return true;
+        });
+
+        vp.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-subtle">
+            <div>
+              <span class="font-mono-ui text-[10px] uppercase tracking-wider text-sub">${escapeHtml(node.kind)} • ${PACING_BADGES[node.pacing] || '■'}</span>
+              <h2 class="text-xl sm:text-2xl font-bold font-book mt-0.5">${escapeHtml(node.title)}</h2>
+            </div>
+            ${runtime.uiShell === 'rpg_hub' && node.kind !== 'ending' ? `<button id="backToHubBtn" class="flat-btn surface-2 px-3 py-1.5 text-xs font-medium text-main">← Back to Hub</button>` : ''}
+          </div>
+
+          ${runtime.lastLog ? `<div class="surface-1 rounded-xl px-3 py-1.5 text-[11px] font-mono-ui text-sub">${escapeHtml(runtime.lastLog)}</div>` : ''}
+
+          <article class="font-book text-base sm:text-lg leading-relaxed text-main flex flex-col gap-3 max-w-2xl">
+            ${paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+          </article>
+
+          <div class="flex flex-col gap-2 pt-3 mt-auto border-t border-subtle">
+            ${node.kind === 'ending' ? `
+              <div class="surface-1 rounded-xl p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="bg-terra font-mono-ui text-[10px] uppercase px-2 py-0.5 rounded">Terminal Ending Reached</span>
+                  <p class="text-xs text-sub mt-1">Restart to explore alternate stats, clocks, or endgame fingers.</p>
+                </div>
+                <button id="endingRestartBtn" class="flat-btn bg-charcoal px-4 py-2 text-xs font-semibold">Play Again</button>
+              </div>
+            ` : validChoices.map((ch, idx) => {
+              const disabledReuse = ch.reusePolicy === 'disable_reuse' && runtime.usedChoiceIds.includes(ch.id);
+              const lockedCond = ch.selectableIf && !evalConditionString(ch.selectableIf, runtime.vars, runtime.clocks);
+              const isDisabled = disabledReuse || lockedCond;
+              return `
+                <button data-play-choice="${idx}" ${isDisabled ? 'disabled' : ''} class="flat-btn surface-1 border border-subtle px-4 py-3 text-left flex items-center justify-between gap-3 hover:surface-2">
+                  <span class="text-sm font-medium text-main">${escapeHtml(ch.labelText || `[${(ch.roleTag || 'choice').toUpperCase()}] → ${ch.targetNodeId}`)}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${lockedCond ? `<span class="font-mono-ui text-[10px] text-faint">Requires: ${escapeHtml(ch.selectableIf)}</span>` : ''}
+                    ${disabledReuse ? `<span class="font-mono-ui text-[10px] text-faint">Used</span>` : ''}
+                    <span class="${roleBadge[ch.roleTag] || 'bg-charcoal'} font-mono-ui text-[9px] uppercase px-1.5 py-0.5 rounded">${escapeHtml(ch.roleTag || 'choice')}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        vp.querySelectorAll('[data-play-choice]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ch = validChoices[Number(btn.dataset.playChoice)];
+            chooseRuntimeEdge(runtime, proj, ch);
+            renderRuntimeUI();
+          });
+        });
+
+        if (el('backToHubBtn')) {
+          el('backToHubBtn').addEventListener('click', () => {
+            runtime.inHub = true;
+            renderRuntimeUI();
+          });
+        }
+        if (el('endingRestartBtn')) {
+          el('endingRestartBtn').addEventListener('click', () => {
+            runtime = createRuntime(proj, runtime.uiShell);
+            renderRuntimeUI();
+          });
+        }
+      }
+
+      // Render Live State Inspector Sidebar
+      const varsPanel = el('liveVarsPanel');
+      varsPanel.innerHTML = '';
+      proj.qualities.forEach(q => {
+        const val = runtime.vars[q.id] ?? q.initialValue;
+        const pct = q.max > q.min ? Math.round(((val - q.min) / (q.max - q.min)) * 100) : 0;
+        const div = document.createElement('div');
+        div.className = 'surface-card border border-subtle rounded-xl p-2.5 flex flex-col gap-1.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">${escapeHtml(q.label)}${q.opposedLabel ? ' ↔ ' + escapeHtml(q.opposedLabel) : ''}</span>
+            <input type="number" data-override-var="${escapeAttr(q.id)}" value="${val}" class="flat-input w-14 px-1.5 py-0.5 text-right font-mono-ui text-[11px]" />
+          </div>
+          ${q.type !== 'flag' ? `
+            <div class="w-full h-2 rounded surface-2 overflow-hidden">
+              <div class="h-full bg-slate" style="width:${Math.max(0, Math.min(100, pct))}%"></div>
+            </div>
+          ` : ''}
+        `;
+        div.querySelector('[data-override-var]').addEventListener('change', (e) => {
+          runtime.vars[q.id] = Number(e.target.value);
+          renderRuntimeUI();
+        });
+        varsPanel.appendChild(div);
+      });
+
+      const clocksPanel = el('liveClocksPanel');
+      clocksPanel.innerHTML = '';
+      proj.clocks.forEach(c => {
+        const filled = runtime.clocks[c.id] || 0;
+        const div = document.createElement('div');
+        div.className = 'surface-card border border-subtle rounded-xl p-2.5 flex flex-col gap-1.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">${escapeHtml(c.label)}</span>
+            <span class="font-mono-ui text-[11px] text-sub">${filled}/${c.segments}</span>
+          </div>
+          <div class="grid gap-1" style="grid-template-columns: repeat(${c.segments}, minmax(0, 1fr));">
+            ${Array.from({ length: c.segments }, (_, i) => `<div class="clock-seg ${i < filled ? 'filled-' + c.polarity : ''}"></div>`).join('')}
+          </div>
+        `;
+        clocksPanel.appendChild(div);
+      });
+
+      const recList = el('recencyBufferList');
+      recList.innerHTML = runtime.recencyBuffer.length
+        ? runtime.recencyBuffer.map((k, i) => `<span class="${i === 0 ? 'bg-charcoal' : 'surface-2 text-sub'} px-2 py-0.5 rounded">${escapeHtml(k)}</span>`).join('')
+        : '<span class="text-faint">No mutated qualities yet</span>';
+    }
+
+    // =========================================================================
+    // 10. VIEW 5: 3-TIER AUTOMATED QA SUITE
+    // =========================================================================
+    function runStaticLinter() {
+      const proj = appState.project;
+      const nodeIds = new Set(proj.nodes.map(n => n.id));
+      const issues = [];
+
+      if (!nodeIds.has(proj.startNodeId)) {
+        issues.push({ level: 'ERROR', msg: `Start node "${proj.startNodeId}" does not exist.` });
+      }
+
+      // BFS reachability from start + card storylets
+      const reachable = new Set([proj.startNodeId]);
+      proj.nodes.forEach(n => { if (n.kind === 'card' || n.kind === 'sticky_card') reachable.add(n.id); });
+      proj.clocks.forEach(c => { if (c.onCompleteNodeId && nodeIds.has(c.onCompleteNodeId)) reachable.add(c.onCompleteNodeId); });
+
+      const queue = Array.from(reachable);
+      while (queue.length) {
+        const id = queue.shift();
+        const node = proj.nodes.find(n => n.id === id);
+        if (!node) continue;
+        (node.choices || []).forEach(ch => {
+          if (ch.targetNodeId && ch.targetNodeId !== 'hub_return') {
+            if (!nodeIds.has(ch.targetNodeId)) {
+              issues.push({ level: 'ERROR', msg: `Node "${node.id}" has broken choice target → "${ch.targetNodeId}".` });
+            } else if (!reachable.has(ch.targetNodeId)) {
+              reachable.add(ch.targetNodeId);
+              queue.push(ch.targetNodeId);
+            }
+          }
+        });
+      }
+
+      proj.nodes.forEach(n => {
+        if (!reachable.has(n.id)) {
+          issues.push({ level: 'WARN', msg: `Orphan node "${n.id}" ("${n.title}") is unreachable from start.` });
+        }
+        if (n.kind !== 'ending' && (!n.choices || n.choices.length === 0)) {
+          issues.push({ level: 'ERROR', msg: `Unintended dead end: "${n.id}" has 0 choices and is not marked Ending.` });
+        }
+        const wc = wordCount(n.bodyText);
+        if (wc > 400) {
+          issues.push({ level: 'WARN', msg: `Wall of text in "${n.id}" (${wc} words > 400-word Choice of Games limit).` });
+        }
+      });
+
+      renderQAReport('Tier 1: Static Graph Linter', issues, `Checked ${proj.nodes.length} nodes and ${proj.nodes.reduce((a, n) => a + (n.choices?.length || 0), 0)} edges.`);
+    }
+
+    function runQuicktest() {
+      const proj = appState.project;
+      const declaredVars = new Set(proj.qualities.map(q => q.id));
+      const declaredClocks = new Set(proj.clocks.map(c => c.id));
+      const issues = [];
+
+      proj.nodes.forEach(n => {
+        // Check ${var} syntax references
+        const varRefs = [...String(n.bodyText || '').matchAll(/\$\{([a-zA-Z0-9_:]+)\}/g)].map(m => m[1]);
+        varRefs.forEach(ref => {
+          if (ref.startsWith('clock:')) {
+            if (!declaredClocks.has(ref.slice(6))) issues.push({ level: 'ERROR', msg: `Undeclared clock "${ref}" in prose of "${n.id}".` });
+          } else if (!declaredVars.has(ref)) {
+            issues.push({ level: 'ERROR', msg: `Undeclared variable "\${${ref}}" in prose of "${n.id}".` });
+          }
+        });
+
+        // Check effects & conditions
+        (n.choices || []).forEach(ch => {
+          (ch.effects || []).forEach(eff => {
+            if (eff.target.startsWith('clock:')) {
+              if (!declaredClocks.has(eff.target.slice(6))) issues.push({ level: 'ERROR', msg: `Choice "${ch.labelText}" mutates undeclared clock "${eff.target}".` });
+            } else if (!declaredVars.has(eff.target)) {
+              issues.push({ level: 'ERROR', msg: `Choice "${ch.labelText}" mutates undeclared quality "${eff.target}".` });
+            }
+          });
+        });
+      });
+
+      renderQAReport('Tier 2: Quicktest (Syntax & Variable Audit)', issues, `Verified all inline interpolations, choice effects, and variable declarations across ${proj.nodes.length} nodes.`);
+    }
+
+    function runRandomtest() {
+      const proj = appState.project;
+      const seed = Number(el('rtSeedInput').value) || 4207;
+      const numRuns = Number(el('rtRunsSelect').value) || 300;
+      const rng = mulberry32(seed);
+
+      const hitCounts = {};
+      proj.nodes.forEach(n => { hitCounts[n.id] = 0; });
+
+      let totalPlaythroughWords = 0;
+      let endingsReached = 0;
+      let softLocks = 0;
+      let firstCrashLog = null;
+
+      for (let run = 0; run < numRuns; run++) {
+        const r = createRuntime(proj);
+        const log = [];
+        let runWords = 0;
+        let steps = 0;
+
+        while (steps < 40) {
+          steps++;
+          if (r.inHub) {
+            const salient = getSalientStorylets(r, proj);
+            if (!salient.length) {
+              advanceRpgCycle(r, proj);
+              continue;
+            }
+            const pick = salient[Math.floor(rng() * Math.min(3, salient.length))].node;
+            enterRuntimeNode(r, proj, pick.id, false);
+          }
+
+          const node = proj.nodes.find(n => n.id === r.currentNodeId);
+          if (!node) {
+            softLocks++;
+            if (!firstCrashLog) firstCrashLog = `Seed ${seed} (Run #${run + 1}): Missing node "${r.currentNodeId}". Path: ${log.join(' → ')}`;
+            break;
+          }
+
+          hitCounts[node.id] = (hitCounts[node.id] || 0) + 1;
+          runWords += wordCount(node.bodyText);
+          log.push(node.id);
+
+          if (node.kind === 'ending') {
+            endingsReached++;
+            break;
+          }
+
+          const valid = (node.choices || []).filter(ch => {
+            if (ch.showIf && !evalConditionString(ch.showIf, r.vars, r.clocks)) return false;
+            if ((ch.reusePolicy === 'once' || ch.reusePolicy === 'hide_reuse' || ch.reusePolicy === 'disable_reuse') && r.usedChoiceIds.includes(ch.id)) return false;
+            if (ch.selectableIf && !evalConditionString(ch.selectableIf, r.vars, r.clocks)) return false;
+            return true;
+          });
+
+          if (!valid.length) {
+            softLocks++;
+            if (!firstCrashLog) firstCrashLog = `Seed ${seed} (Run #${run + 1}): Soft-lock at "${node.id}" (0 selectable choices). Path: ${log.join(' → ')}`;
+            break;
+          }
+
+          // Avoid-used-options bias
+          const unused = valid.filter(c => !r.usedChoiceIds.includes(c.id));
+          const pool = unused.length ? unused : valid;
+          const chosen = pool[Math.floor(rng() * pool.length)];
+          chooseRuntimeEdge(r, proj, chosen);
+        }
+        totalPlaythroughWords += runWords;
+      }
+
+      const totalProjectWords = proj.nodes.reduce((a, n) => a + wordCount(n.bodyText), 0);
+      const avgWords = Math.round(totalPlaythroughWords / numRuns);
+
+      const panel = el('qaOutputPanel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sm">Tier 3: Randomtest (${numRuns} Runs, Seed ${seed})</span>
+          <span class="${softLocks === 0 ? 'bg-sage' : 'bg-terra'} font-mono-ui text-[10px] px-2 py-0.5 rounded">${softLocks === 0 ? 'PASS' : softLocks + ' SOFT-LOCKS'}</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 font-mono-ui text-[11px]">
+          <div class="surface-1 rounded-lg p-2.5"><span class="text-faint block">Total Words</span><span class="text-sm font-bold">${totalProjectWords}</span></div>
+          <div class="surface-1 rounded-lg p-2.5"><span class="text-faint block">Avg Run Words</span><span class="text-sm font-bold">${avgWords}</span></div>
+          <div class="surface-1 rounded-lg p-2.5"><span class="text-faint block">Endings Hit</span><span class="text-sm font-bold">${endingsReached}/${numRuns}</span></div>
+        </div>
+
+        ${firstCrashLog ? `<div class="bg-terra rounded-lg p-2.5 font-mono-ui text-[11px]">${escapeHtml(firstCrashLog)}</div>` : ''}
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-mono-ui text-[10px] uppercase text-sub">Node Hit-Count Heatmap (Avg Hits / Run)</span>
+          ${proj.nodes.map(n => {
+            const avgHit = (hitCounts[n.id] / numRuns).toFixed(2);
+            const pct = Math.min(100, Math.round((hitCounts[n.id] / numRuns) * 100));
+            return `
+              <div class="flex items-center gap-2 font-mono-ui text-[11px]">
+                <span class="w-32 truncate text-main">${escapeHtml(n.id)}</span>
+                <div class="flex-1 h-2.5 rounded surface-2 overflow-hidden">
+                  <div class="h-full ${hitCounts[n.id] === 0 ? 'bg-terra' : 'bg-sage'}" style="width:${pct}%"></div>
+                </div>
+                <span class="w-12 text-right text-sub">${avgHit}x</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderQAReport(title, issues, summary) {
+      const panel = el('qaOutputPanel');
+      const errors = issues.filter(i => i.level === 'ERROR').length;
+      panel.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sm">${escapeHtml(title)}</span>
+          <span class="${errors === 0 ? 'bg-sage' : 'bg-terra'} font-mono-ui text-[10px] px-2 py-0.5 rounded">${errors === 0 ? '0 ERRORS' : errors + ' ERRORS'}</span>
+        </div>
+        <p class="text-sub">${escapeHtml(summary)}</p>
+        <div class="flex flex-col gap-1.5">
+          ${issues.length ? issues.map(i => `
+            <div class="surface-1 rounded-lg p-2.5 flex items-start gap-2">
+              <span class="${i.level === 'ERROR' ? 'bg-terra' : 'bg-ochre'} font-mono-ui text-[9px] px-1.5 py-0.5 rounded shrink-0">${i.level}</span>
+              <span class="text-main">${escapeHtml(i.msg)}</span>
+            </div>
+          `).join('') : '<div class="surface-1 rounded-lg p-3 text-main font-medium">All checks passed cleanly. No structural or variable issues detected.</div>'}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. DUAL EXPORT & FLYING BUFFALO MODULO-SHUFFLED PRINT COMPILER
+    // =========================================================================
+    function compilePrintGamebook() {
+      const proj = appState.project;
+      const step = Math.max(2, Number(el('moduloStepInput').value) || 23);
+      const nodes = [...proj.nodes];
+      const n = nodes.length;
+
+      // Pin Start Node to Section 1; assign remaining slugs via Modulo Skip-Step
+      const startNode = nodes.find(x => x.id === proj.startNodeId) || nodes[0];
+      const others = nodes.filter(x => x.id !== startNode.id);
+
+      const slots = new Array(n).fill(null);
+      slots[0] = startNode; // §1 pinned
+
+      let cursor = 0;
+      others.forEach(node => {
+        cursor = (cursor + step) % n;
+        while (slots[cursor] !== null) {
+          cursor = (cursor + 1) % n;
+        }
+        slots[cursor] = node;
+      });
+
+      const idToNum = {};
+      slots.forEach((node, idx) => { idToNum[node.id] = idx + 1; });
+
+      let md = `# ${proj.title} (Print Gamebook Manuscript)\n`;
+      md += `IFID: ${proj.ifid} | Sections: ${n} | Anti-Spoiler Modulo Step: ${step}\n\n`;
+
+      if (proj.qualities.length || proj.clocks.length) {
+        md += `## Analog Adventure Sheet & Codewords\n`;
+        proj.qualities.forEach(q => {
+          md += `- [ ] **${q.label}**${q.opposedLabel ? ' / ' + q.opposedLabel : ''} (Start: ${q.initialValue})\n`;
+        });
+        proj.clocks.forEach(c => {
+          md += `- **${c.label}** (${c.polarity}): ${'[ ] '.repeat(c.segments).trim()}\n`;
+        });
+        md += `\n---\n\n`;
+      }
+
+      slots.forEach((node, idx) => {
+        const secNum = idx + 1;
+        md += `### §${secNum}  *(slug: ${node.id})*\n\n`;
+        md += `${node.bodyText || ''}\n\n`;
+        if (node.kind === 'ending') {
+          md += `**— THE END —**\n\n`;
+        } else {
+          (node.choices || []).forEach(ch => {
+            const targetNum = idToNum[ch.targetNodeId];
+            const effNote = (ch.effects || []).length ? ` *(Record: ${ch.effects.map(e => `${e.target} ${e.op} ${e.val}`).join(', ')})*` : '';
+            const condNote = ch.selectableIf ? ` *[If ${ch.selectableIf}]*` : '';
+            md += `- ${ch.labelText}${condNote}${effNote} → **Turn to §${targetNum || 'HUB'}**.\n`;
+          });
+          md += `\n`;
+        }
+      });
+
+      return md;
+    }
+
+    function compileGraphvizDOT() {
+      const proj = appState.project;
+      let dot = `digraph "${proj.title.replace(/"/g, '\\"')}" {\n  rankdir=LR;\n  node [fontname="Helvetica", style=filled, fillcolor="#EBE6DD"];\n`;
+      proj.nodes.forEach(n => {
+        const shape = n.kind === 'ending' ? 'doublecircle' : (n.kind === 'card' || n.kind === 'sticky_card' ? 'hexagon' : 'box');
+        const fill = n.kind === 'ending' ? '#E8C5BD' : (n.id === proj.startNodeId ? '#C9DACD' : '#F3EFE8');
+        dot += `  "${n.id}" [label="${n.title.replace(/"/g, '\\"')}", shape=${shape}, fillcolor="${fill}"];\n`;
+      });
+      proj.nodes.forEach(n => {
+        (n.choices || []).forEach(ch => {
+          if (ch.targetNodeId && ch.targetNodeId !== 'hub_return') {
+            dot += `  "${n.id}" -> "${ch.targetNodeId}" [label="${(ch.roleTag || '').toUpperCase()}"];\n`;
+          }
+        });
+      });
+      dot += `}\n`;
+      return dot;
+    }
+
+    // =========================================================================
+    // 12. EVENT WIRING & INITIALIZATION
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    el('projectTitleInput').addEventListener('input', (e) => {
+      appState.project.title = e.target.value;
+    });
+
+    el('guidesToggleBtn').addEventListener('click', () => {
+      appState.showGuides = !appState.showGuides;
+      document.body.classList.toggle('guides-hidden', !appState.showGuides);
+      el('guidesToggleBtn').textContent = appState.showGuides ? 'Guides: ON' : 'Guides: OFF';
+      el('guidesToggleBtn').className = `flat-btn ${appState.showGuides ? 'bg-sage' : 'surface-2 text-sub'} px-2.5 py-1.5 text-xs font-semibold`;
+    });
+
+    el('themeToggleBtn').addEventListener('click', () => {
+      appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', appState.theme === 'dark' ? 'dark' : '');
+      showToast(appState.theme === 'dark' ? 'Basalt Dark Mode' : 'Archival Stone Mode');
+    });
+
+    // Author Controls
+    el('linkModeBtn').addEventListener('click', () => {
+      if (connectState) {
+        connectState = null;
+        linkModeActive = false;
+      } else {
+        linkModeActive = !linkModeActive;
+      }
+      selectedEdge = null;
+      updateNodeSelectionClasses();
+      renderGraphEdges();
+      updateGraphActionBanner();
+    });
+
+    el('addNodeBtn').addEventListener('click', () => {
+      const proj = appState.project;
+      const idx = proj.nodes.length + 1;
+      const newId = `scene_${idx}`;
+      proj.nodes.push({
+        id: newId,
+        title: `Scene ${idx}`,
+        kind: proj.mode === 'rpg_hub' ? 'card' : 'passage',
+        pacing: 'square',
+        locationId: proj.locations[0]?.id || 'loc_1',
+        necessaryConds: [],
+        redundancyConds: [],
+        guideHint: 'Scene Beat: Write 100–200 words leading directly into a meaningful decision.',
+        coverText: '',
+        bodyText: '',
+        onEnterEffects: [],
+        editorPos: { x: 100 + ((idx * 45) % 600), y: 80 + ((idx * 60) % 360) },
+        choices: []
+      });
+      appState.selectedNodeId = newId;
+      renderGraph();
+      renderNodeEditor();
+      showToast(`Added ${newId}`);
+    });
+
+    el('autoLayoutBtn').addEventListener('click', () => {
+      const proj = appState.project;
+      proj.nodes.forEach((n, i) => {
+        const col = Math.floor(i / 3);
+        const row = i % 3;
+        n.editorPos = { x: 60 + col * 260, y: 50 + row * 185 };
+      });
+      renderGraph();
+      fitGraphView();
+      showToast('Auto-arranged graph');
+    });
+
+    el('nodeSearchInput').addEventListener('input', () => renderGraph());
+
+    // Systems Controls
+    el('addQualityBtn').addEventListener('click', () => {
+      const idx = appState.project.qualities.length + 1;
+      appState.project.qualities.push({ id: `stat_${idx}`, label: `Stat ${idx}`, opposedLabel: '', type: 'skill', initialValue: 50, min: 0, max: 100, visibleInHud: true });
+      renderSystems();
+    });
+
+    el('addClockBtn').addEventListener('click', () => {
+      const idx = appState.project.clocks.length + 1;
+      appState.project.clocks.push({ id: `clock_${idx}`, label: `New Clock ${idx}`, polarity: 'progress', segments: 4, filled: 0, onCompleteNodeId: '', tickPerCycle: 0 });
+      renderSystems();
+    });
+
+    el('addLocationBtn').addEventListener('click', () => {
+      const idx = appState.project.locations.length + 1;
+      appState.project.locations.push({ id: `loc_${idx}`, name: `Sector ${idx}`, discovered: true, travelCost: 0 });
+      renderSystems();
+    });
+
+    function updateFairmathSandbox() {
+      const base = Number(el('fmBase').value) || 0;
+      const op = el('fmOp').value;
+      const delta = Number(el('fmDelta').value) || 0;
+      const res = op === '%+' ? fairAdd(base, delta) : fairSub(base, delta);
+      el('fairmathResult').textContent = `${base} ${op} ${delta} = ${res}`;
+    }
+    ['fmBase', 'fmOp', 'fmDelta'].forEach(id => el(id).addEventListener('input', updateFairmathSandbox));
+
+    // Playtest Controls
+    el('shellBookBtn').addEventListener('click', () => {
+      if (!runtime) runtime = createRuntime(appState.project, 'book');
+      runtime.uiShell = 'book';
+      runtime.inHub = false;
+      renderRuntimeUI();
+    });
+
+    el('shellRpgBtn').addEventListener('click', () => {
+      if (!runtime) runtime = createRuntime(appState.project, 'rpg_hub');
+      runtime.uiShell = 'rpg_hub';
+      runtime.inHub = true;
+      renderRuntimeUI();
+    });
+
+    el('restartPlayBtn').addEventListener('click', () => {
+      const shell = runtime ? runtime.uiShell : null;
+      runtime = createRuntime(appState.project, shell);
+      renderRuntimeUI();
+      showToast('Playtest reset');
+    });
+
+    el('undoPlayBtn').addEventListener('click', () => {
+      if (!runtime || !runtime.history.length) return;
+      const prev = runtime.history.pop();
+      Object.assign(runtime, prev);
+      renderRuntimeUI();
+    });
+
+    // QA & Export Controls
+    el('runLintBtn').addEventListener('click', runStaticLinter);
+    el('runQuicktestBtn').addEventListener('click', runQuicktest);
+    el('runRandomtestBtn').addEventListener('click', runRandomtest);
+
+    el('exportJsonBtn').addEventListener('click', () => {
+      const out = JSON.stringify(appState.project, null, 2);
+      el('exportPreviewBox').value = out;
+      appState.lastExportContent = out;
+      appState.lastExportFilename = `${appState.project.title.toLowerCase().replace(/\s+/g, '_')}.json`;
+      el('exportMetaLabel').textContent = `Unified JSON Schema (${out.length} bytes)`;
+    });
+
+    el('exportPrintBtn').addEventListener('click', () => {
+      const out = compilePrintGamebook();
+      el('exportPreviewBox').value = out;
+      appState.lastExportContent = out;
+      appState.lastExportFilename = `${appState.project.title.toLowerCase().replace(/\s+/g, '_')}_gamebook.md`;
+      el('exportMetaLabel').textContent = `Print Gamebook Manuscript (Modulo-Shuffled)`;
+    });
+
+    el('exportDotBtn').addEventListener('click', () => {
+      const out = compileGraphvizDOT();
+      el('exportPreviewBox').value = out;
+      appState.lastExportContent = out;
+      appState.lastExportFilename = `${appState.project.title.toLowerCase().replace(/\s+/g, '_')}.dot`;
+      el('exportMetaLabel').textContent = `Graphviz DOT Diagnostic Map`;
+    });
+
+    el('copyExportBtn').addEventListener('click', () => {
+      const box = el('exportPreviewBox');
+      if (!box.value) return showToast('Compile an export first');
+      box.focus();
+      box.select();
+      if (box.setSelectionRange) box.setSelectionRange(0, box.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (e) {
+        showToast('Select text and copy manually');
+      }
+    });
+
+    el('downloadExportBtn').addEventListener('click', () => {
+      if (!appState.lastExportContent) return showToast('Compile an export first');
+      const blob = new Blob([appState.lastExportContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = appState.lastExportFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${appState.lastExportFilename}`);
+    });
+
+    // Boot
+    window.onload = function () {
+      syncHeader();
+      updateFairmathSandbox();
+      setActiveTab('templates');
+    };
+  </script>
+</body>
+</html>

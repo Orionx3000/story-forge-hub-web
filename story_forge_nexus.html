@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Story Forge Nexus — Markdown & Node Atelier</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-soft: #fbf8f3;
+      --border: #e6dfd3;
+      --text: #2b241d;
+      --muted: #7a6f62;
+      --accent: #c98e3b;
+      --accent-soft: #f3e3c7;
+      --teal: #1f7a6b;
+      --rose: #b6546a;
+      --shadow: 0 10px 30px rgba(43, 36, 29, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom)); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); border: 1px solid rgba(201,142,59,0.35); display: grid; place-items: center; color: var(--accent); font-size: 20px; }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 0.02em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--surface-soft); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b87e2f; border-color: #b87e2f; }
+    .btn-danger { color: var(--rose); }
+    .btn-danger:hover { border-color: var(--rose); }
+
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 960px) { .grid { grid-template-columns: 1.05fr 0.95fr; } }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+    .panel h2 { margin: 0 0 10px; font-size: 14px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .field { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface-soft); resize: vertical; min-height: 90px; }
+    .field:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .node-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px; }
+    .node-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .node-title { flex: 1 1 220px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; font-weight: 800; color: var(--text); background: var(--surface-soft); }
+    .node-title:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .node-body { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface-soft); resize: vertical; min-height: 120px; }
+    .node-body:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .node-actions { display: flex; gap: 6px; }
+    .icon-btn { appearance: none; border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); width: 34px; height: 34px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; }
+    .icon-btn:hover { color: var(--text); border-color: var(--accent); }
+    .icon-btn:active { transform: scale(0.95); }
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; border: 1px dashed var(--border); border-radius: 16px; background: var(--surface-soft); }
+    .preview { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); min-height: 320px; }
+    .preview h1, .preview h2, .preview h3 { color: var(--text); font-weight: 900; line-height: 1.2; }
+    .preview h1 { font-size: 24px; margin: 0 0 12px; }
+    .preview h2 { font-size: 19px; margin: 18px 0 8px; }
+    .preview h3 { font-size: 15px; margin: 14px 0 6px; color: var(--accent); }
+    .preview p { margin: 0 0 10px; color: #3a322a; }
+    .preview ul, .preview ol { margin: 0 0 10px 20px; color: #3a322a; }
+    .preview code { background: #efe7db; padding: 2px 5px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    .preview pre { background: #2b241d; color: #f6f3ee; padding: 12px; border-radius: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .preview blockquote { border-left: 3px solid var(--accent); padding-left: 12px; color: var(--muted); font-style: italic; }
+    .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #2b241d; color: #f6f3ee; padding: 10px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 50; }
+    .toast.show { opacity: 1; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <h1>Story Forge Nexus</h1>
+          <p>Collect, arrange, and polish markdown outputs into beautiful, editable node cards.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnImportFile">Import File</button>
+        <button class="btn" id="btnCollect">Collect from Studio Inbox</button>
+        <button class="btn btn-primary" id="btnParse">Parse into Nodes</button>
+        <input type="file" id="fileInput" accept=".md,.txt,.json" />
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Markdown Source</h2>
+        <textarea id="mdInput" class="field" placeholder="# Paste or import markdown here...\n\n## Section\n\nYour content becomes editable node cards."></textarea>
+        <div class="row">
+          <button class="btn" id="btnAddNode">+ Add Node</button>
+          <button class="btn" id="btnClearNodes">Clear Nodes</button>
+          <span id="nodeCount" style="font-size:12px;color:var(--muted);font-weight:700;"></span>
+        </div>
+
+        <h2 style="margin-top:16px;">Node Cards</h2>
+        <div id="nodeList" class="grid" style="gap:12px;"></div>
+        <div id="emptyNodes" class="empty">No nodes yet. Paste markdown and tap “Parse into Nodes”.</div>
+      </section>
+
+      <section class="panel">
+        <h2>Live Preview</h2>
+        <div class="toolbar" style="margin-bottom:12px;">
+          <button class="btn" id="btnCopyMd">Copy MD</button>
+          <button class="btn" id="btnDlMd">Download MD</button>
+          <button class="btn" id="btnDlHtml">Download HTML</button>
+          <button class="btn" id="btnRefreshPreview">Refresh Preview</button>
+        </div>
+        <div id="preview" class="preview"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'story_forge_nexus_nodes_v1';
+    let nodes = [];
+    const $ = (id) => document.getElementById(id);
+
+    function saveNodes() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(nodes)); } catch (e) {}
+    }
+    function loadNodes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) nodes = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function parseMarkdown(md) {
+      const lines = String(md || '').split(/\r?\n/);
+      const out = [];
+      let cur = null;
+      for (const line of lines) {
+        const m = line.match(/^(#{1,3})\s+(.+)$/);
+        if (m) {
+          if (cur) out.push(cur);
+          cur = { title: m[2].trim(), body: [] };
+        } else {
+          if (!cur) cur = { title: 'Untitled Node', body: [] };
+          cur.body.push(line);
+        }
+      }
+      if (cur) out.push(cur);
+      nodes = out.map((n) => ({ title: n.title || 'Untitled Node', body: n.body.join('\n').trim() }));
+      if (!nodes.length) nodes = [{ title: 'Untitled Node', body: String(md || '').trim() }];
+      renderNodes();
+      renderPreview();
+      showToast(`Parsed ${nodes.length} node${nodes.length === 1 ? '' : 's'}`);
+    }
+
+    function renderNodes() {
+      const list = $('nodeList');
+      const empty = $('emptyNodes');
+      if (!nodes.length) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        $('nodeCount').textContent = '';
+        return;
+      }
+      empty.style.display = 'none';
+      $('nodeCount').textContent = `${nodes.length} node${nodes.length === 1 ? '' : 's'}`;
+      saveNodes();
+      list.innerHTML = nodes.map((n, i) => `
+        <article class="node-card">
+          <div class="node-head">
+            <input class="node-title" data-title="${i}" value="${esc(n.title)}" />
+            <div class="node-actions">
+              <button class="icon-btn" data-up="${i}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+              <button class="icon-btn" data-down="${i}" title="Move down" ${i === nodes.length - 1 ? 'disabled' : ''}>↓</button>
+              <button class="icon-btn" data-del="${i}" title="Delete">✕</button>
+            </div>
+          </div>
+          <textarea class="node-body" data-body="${i}">${esc(n.body)}</textarea>
+        </article>
+      `).join('');
+
+      list.querySelectorAll('[data-title]').forEach((el) => {
+        el.addEventListener('input', () => { nodes[+el.dataset.title].title = el.value; renderPreview(); });
+      });
+      list.querySelectorAll('[data-body]').forEach((el) => {
+        el.addEventListener('input', () => { nodes[+el.dataset.body].body = el.value; renderPreview(); });
+      });
+      list.querySelectorAll('[data-up]').forEach((el) => {
+        el.addEventListener('click', () => { const i = +el.dataset.up; if (i <= 0) return; [nodes[i-1], nodes[i]] = [nodes[i], nodes[i-1]]; renderNodes(); renderPreview(); });
+      });
+      list.querySelectorAll('[data-down]').forEach((el) => {
+        el.addEventListener('click', () => { const i = +el.dataset.down; if (i >= nodes.length - 1) return; [nodes[i], nodes[i+1]] = [nodes[i+1], nodes[i]]; renderNodes(); renderPreview(); });
+      });
+      list.querySelectorAll('[data-del]').forEach((el) => {
+        el.addEventListener('click', () => { nodes.splice(+el.dataset.del, 1); renderNodes(); renderPreview(); showToast('Node removed'); });
+      });
+    }
+
+    function inlineMd(s) {
+      return esc(s)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || '').split(/\r?\n/);
+      let html = '';
+      let inCode = false;
+      let inList = false;
+      let para = [];
+      const flushPara = () => {
+        if (para.length) {
+          html += `<p>${inlineMd(para.join(' '))}</p>`;
+          para = [];
+        }
+      };
+      const closeList = () => {
+        if (inList) { html += '</ul>'; inList = false; }
+      };
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+          flushPara(); closeList();
+          if (inCode) { html += '</pre>'; inCode = false; }
+          else { html += '<pre>'; inCode = true; }
+          continue;
+        }
+        if (inCode) { html += esc(line) + '\n'; continue; }
+        const h = line.match(/^(#{1,3})\s+(.+)$/);
+        if (h) {
+          flushPara(); closeList();
+          const level = h[1].length;
+          html += `<h${level}>${inlineMd(h[2])}</h${level}>`;
+          continue;
+        }
+        if (/^\s*[-*]\s+/.test(line)) {
+          flushPara();
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${inlineMd(line.replace(/^\s*[-*]\s+/, ''))}</li>`;
+          continue;
+        }
+        if (line.trim() === '') {
+          flushPara(); closeList();
+          continue;
+        }
+        para.push(line.trim());
+      }
+      flushPara(); closeList();
+      if (inCode) html += '</pre>';
+      return html || '<p style="color:var(--muted)">Nothing to preview yet.</p>';
+    }
+
+    function buildMarkdown() {
+      return nodes.map((n) => `# ${n.title}\n\n${n.body}`).join('\n\n---\n\n');
+    }
+
+    function renderPreview() {
+      $('preview').innerHTML = renderMarkdown(buildMarkdown());
+    }
+
+    function downloadFile(filename, content, mime) {
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        console.error('Download failed:', err);
+        showToast('Export failed in this browser');
+      }
+    }
+
+    $('btnParse').addEventListener('click', () => parseMarkdown($('mdInput').value));
+    $('btnAddNode').addEventListener('click', () => {
+      nodes.push({ title: 'New Node', body: '' });
+      renderNodes();
+      renderPreview();
+    });
+    $('btnClearNodes').addEventListener('click', () => {
+      nodes = [];
+      renderNodes();
+      renderPreview();
+      showToast('Nodes cleared');
+    });
+    $('btnImportFile').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        $('mdInput').value = String(reader.result || '');
+        parseMarkdown($('mdInput').value);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+    $('btnCollect').addEventListener('click', () => {
+      try {
+        const inbox = JSON.parse(localStorage.getItem('storyforge_nexus_inbox') || '[]');
+        if (!inbox.length) { showToast('No collected outputs yet'); return; }
+        const md = inbox.map((item) => `# ${item.name}\n\n\`\`\`${item.type || 'text'}\n${item.content}\n\`\`\``).join('\n\n---\n\n');
+        $('mdInput').value = md;
+        parseMarkdown(md);
+        showToast(`Collected ${inbox.length} output${inbox.length === 1 ? '' : 's'}`);
+      } catch (err) {
+        showToast('Could not read studio inbox');
+      }
+    });
+    $('btnCopyMd').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildMarkdown());
+        showToast('Copied markdown');
+      } catch (e) {
+        showToast('Clipboard not available');
+      }
+    });
+    $('btnDlMd').addEventListener('click', () => {
+      downloadFile('story_forge_nexus.md', buildMarkdown(), 'text/markdown;charset=utf-8');
+      showToast('Downloaded markdown');
+    });
+    $('btnDlHtml').addEventListener('click', () => {
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Story Forge Nexus Export</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;color:#2b241d;}h1,h2,h3{color:#2b241d;}code{background:#efe7db;padding:2px 5px;border-radius:6px;}pre{background:#2b241d;color:#f6f3ee;padding:12px;border-radius:12px;overflow-x:auto;}</style></head><body>${renderMarkdown(buildMarkdown())}</body></html>`;
+      downloadFile('story_forge_nexus.html', html, 'text/html;charset=utf-8');
+      showToast('Downloaded styled HTML');
+    });
+    $('btnRefreshPreview').addEventListener('click', renderPreview);
+
+    $('mdInput').addEventListener('input', () => {
+      // lightweight auto-preview without re-parsing nodes
+      $('preview').innerHTML = renderMarkdown($('mdInput').value);
+    });
+
+    loadNodes();
+    renderNodes();
+    renderPreview();
+    if (nodes.length) $('mdInput').value = buildMarkdown();
+  </script>
+</body>
+</html>
